@@ -2,7 +2,7 @@
 
 > Documento de referencia completo del proceso de construcción de la plataforma RenergeIA.
 > Audiencia: equipo interno de Renergeia S.A.S. / desarrolladores que incorporen el proyecto.
-> Última actualización: **29 de noviembre de 2026 — Nueva sección 37: estado actual (Compromisos, Centro de control, Helvis con número real, permisos, respaldos, manuales, C3 de facturación) y lista de pendientes**
+> Última actualización: **29 de noviembre de 2026 — Secciones 37–43 (Compromisos, Helvis, Centro de control, Usuarios y permisos, Respaldos, C3 · Avance de facturación, documentación generada) y sección 44: ESTADO ACTUAL Y PENDIENTES**
 
 ---
 
@@ -45,8 +45,15 @@
 34. [Módulo de Costos integrado al Seguimiento de pagos](#34-módulo-de-costos-integrado-al-seguimiento-de-pagos-evolución-septiembreoctubre-2026)
 35. [Histograma de Personal automático](#35-histograma-de-personal-automático)
 36. [Cronograma de Actividades](#36-cronograma-de-actividades-antes-wbs--actividades)
-37. [Estado actual y pendientes (noviembre 2026)](#37-estado-actual-y-pendientes-noviembre-2026)
-38. [Glosario](#glosario)
+37. [Módulo Compromisos — actas de reunión](#37-módulo-compromisos--actas-de-reunión-desde-2026-10-20)
+38. [Helvis — asistente de WhatsApp](#38-helvis--asistente-de-whatsapp-etapas-1-2-3-y-5)
+39. [Centro de control — una sola fuente de indicadores](#39-centro-de-control--una-sola-fuente-de-indicadores)
+40. [Usuarios y permisos por proyecto y módulo](#40-usuarios-y-permisos-por-proyecto-y-módulo-configuracionusuarios)
+41. [Respaldos automáticos de la base de datos](#41-respaldos-automáticos-de-la-base-de-datos)
+42. [C3 · Avance de facturación](#42-c3--avance-de-facturación-costos-2026-11-14)
+43. [Documentación generada](#43-documentación-generada-manuales-y-presentaciones)
+44. [**Estado actual y pendientes (noviembre 2026)**](#44-estado-actual-y-pendientes-noviembre-2026)
+45. [Glosario](#glosario)
 
 ---
 
@@ -1490,6 +1497,8 @@ git diff HEAD~1              # Qué cambió en el último commit
 
 ### Fase 1 — Operativa ← EN PROGRESO
 
+> Lista histórica de la primera etapa. El estado al día está en la [sección 44](#44-estado-actual-y-pendientes-noviembre-2026).
+
 **Completado:**
 - [x] Estructura base de la solución (Clean Architecture 3 capas)
 - [x] Modelo de datos completo (25+ entidades)
@@ -2559,9 +2568,101 @@ El botón **Importar** (componente `ImportarTesoreria.razor` + `TesoreriaImportS
 
 ---
 
-## 37. Estado actual y pendientes (noviembre 2026)
+## 37. Módulo Compromisos — actas de reunión (desde 2026-10-20)
+
+Ítem corporativo **Compromisos** (`/actas`, páginas en `Components/Pages/Actas/`) que consolida el sistema anterior "Actas IA" (carpeta local + Firebase `actas-renergeia`) **sin tocarlo**: la usuaria decide cuándo apagar el sistema viejo.
+
+- **Entidades** (migración `AddModuloActasCompromisos`, solo tablas nuevas): `ActaReunion`, `CompromisoReunion` (IdOrigen único `<códigoActa>-NN`), `ActualizacionCompromisoReunion` (historial solo-agregar; Origen Web/WhatsApp/Migracion), `ComentarioActaReunion`, `ArchivoActaReunion` (Word/PDF como bytea), `RegistroSeguimientoActa`, `ProyectoActa` (catálogo con alias; FK opcional a `Proyecto`), `LoteImportacionActas` (respaldo + reversión).
+- **Dos formas de cargar**: (1) **Importar paquete ZIP** (`ActasZipParser` + `ActasImportService`): simulación primero, aplicación idempotente, continuidades resueltas al compromiso raíz, fechas descriptivas conservadas como texto, reversión por lote bloqueada si hay gestión posterior en la app; (2) **Subir actas (Word)** una a una (`ActasWordParser`, formato FO-SG-GC-021, máx. 20 por carga): **complementa y nunca reescribe**; los compromisos salen SOLO del acta interna; las filas de Seguimiento quedan como actualización sin cambiar el estado.
+- **Vistas**: lista y detalle de actas (descarga Word/PDF, comentarios), **tablero** (propios vs recordatorios a clientes, semáforo 7 días, cierre con nota + autor, agrupar por área/persona/proyecto) y **Seguimiento por persona** (`/actas/seguimiento`, `SeguimientoPersonas`): % de cumplimiento = cerrados ÷ total asignado, solo responsable principal, solo compromisos propios de Renergeia, nombres unificados automáticamente; **proyecto efectivo** calculado desde el código COSxxx o la etiqueta `[Proyecto]` del texto.
+- Detalle de reglas en el registro de aprendizajes (2026-10-20 y 2026-10-26) y en `docs/manual/17-compromisos.md`.
+
+---
+
+## 38. Helvis — asistente de WhatsApp (Etapas 1, 2, 3 y 5)
+
+Sobre el webhook de la sección 33 se construyó **Helvis**, el asistente de Renergeia por WhatsApp. Código en `Services/WhatsApp/` (`WhatsAppConversacion.cs` + `.Reporte.cs` + `.Revision.cs` + `ReporteTexto.cs`) y panel `/helvis` (`Pages/Helvis/PanelHelvis.razor`).
+
+- **Identidad = celular** (`ContactoHelvis.Telefono`, solo dígitos con indicativo, ej. `573187222977`): sin registro en Contactos no se entrega información. **Todo mensaje** entrante y saliente queda en `MensajeHelvis` (`WaMessageId` único = deduplicación persistente). Migraciones: `AddHelvisBase`, `AddHelvisProyectoActivo`, `AddHelvisOpcionPendiente`, `AddHelvisReportesYBloqueos`.
+- **Panel `/helvis`**: Contactos (nombre, celular, cargo, proyectos, 5 permisos, pausa), Conversaciones (hilo estilo chat, hora Colombia), Asignaciones de actividades, y enlace directo `/helvis?conversacion=<telefono>` desde los avisos.
+- **Lo que hace hoy (iniciado por la persona)**: saludo por nombre la primera vez del día; selector de proyecto y menú por permisos; consulta de avance; **reporte de avance** por texto natural ("hoy hincamos 80 pilotes", "35 %", "8 personas 9 horas") que queda como `ReporteAvanceHelvis` en borrador y **solo toca el avance oficial al Confirmar**; **fotos** (`FotoHelvis`, bytes en la BD) que salen en el Informe diario y su PDF; "Terminé por hoy" → informe **EnRevision** con botones Aprobar/Devolver a los `PuedeAprobar`; **bloqueos** → `Restriccion` RES-### del proyecto con aviso a `RecibeBloqueos`; número desconocido → aviso a los administradores con nombre del perfil y enlace al panel.
+- **Lo que NO hace todavía**: mensajes que Helvis inicie por horario (Etapa 4): exige **plantillas aprobadas por Meta**; mientras tanto los avisos a aprobadores pueden fallar con 131037 o fuera de la ventana de 24 h.
+- **Espejo del bot**: `docs/helvis/panel-conversacion.html` (84 mensajes del bot, pestaña "Editar respuestas"; las respuestas editadas por la usuaria se copian al código y se marcan `aplicado`). **Cualquier cambio a un texto del bot se hace en el código y en el panel en el mismo commit.**
+- **Prueba sin Meta**: simulador (EF InMemory + `HttpMessageHandler` falso) con 10 escenarios; su salida alimenta la pestaña "Reporte, revisión y bloqueos" del panel.
+- **Número real** +57 312 8751116 conectado el 2026-11-03 (Phone Number ID `1445794348613461`, misma WABA `1571718120841130`; rev 00214). Pendientes con Meta en la sección 44.
+
+---
+
+## 39. Centro de control — una sola fuente de indicadores
+
+Inicio (`Home.razor`) y Dashboard del proyecto mostraban avances distintos. Desde el 2026-10-21 **`PortafolioService`** calcula todo por proyecto y ambas pantallas lo consumen:
+
+- Avance programado/real = `DatosCurvaSAsync` (igual a la Curva S y a las tarjetas); **brecha** en puntos porcentuales e **índice de cumplimiento** = real ÷ programado (no es SPI de valor ganado: el `.mpp` no trae costos).
+- Fecha proyectada = fin del cronograma vigente vs contractual = `Proyecto.FechaFinPlaneada`; costos en COP desde las partidas; sobrecosto = Σ por código de max(0, ejecutado + comprometido − presupuesto); bloqueos = `Restriccion` abiertas (vencida si `FechaCompromiso` < hoy).
+- **Estado** con umbrales PROPUESTOS (pendientes de aprobación de gerencia): Crítico si retraso > 30 d, brecha ≤ −10 p.p. o bloqueo vencido con brecha ≤ −3; En riesgo si retraso > 0 o brecha ≤ −3; aparte "Por iniciar" (solo si la fecha de inicio es futura) y "Sin información". La calidad del dato se muestra separada del desempeño.
+- Inicio: dona de estados, presupuesto vs costo al cierre, avance real vs programado (`renderPortafolio`). Dashboard: `AvanceActividades` (semanas con slider, línea de Hoy, filtro por área con su responsable, próximas N días; clic en la Curva S salta a esa semana) y `PresupuestoProyecto`.
+- Gotchas: `app.js` se sirve con huella vía `@Assets["js/app.js"]` (nunca ruta fija); la Curva S del dashboard se asegura con `AsegurarCurvaAsync`; toda llamada JS opcional va en try/catch.
+
+---
+
+## 40. Usuarios y permisos por proyecto y módulo (`/configuracion/usuarios`)
+
+Hasta el 2026-10-29 todas las páginas solo tenían `[Authorize]`. Ahora:
+
+- **Tablas** (migración `AddPermisosUsuarios`): `ProyectosUsuario`, `PermisosUsuario` (usuario + proyecto o corporativo + módulo + `NivelAcceso` Ninguno/Ver/Editar/Aprobar), `PerfilesAcceso`/`PermisosPerfil` (plantillas que se copian al usuario), `BitacoraAccesos`; en `AspNetUsers`: `PermisosConfigurados`, `PerfilAccesoId`, `UltimoIngreso`.
+- **Regla por ruta** en `Core/Helpers/ModulosAcceso.RequisitoDeRuta`: `/proyectos/{id}/<segmento>` → módulo; crear/nuevo/editar → Editar; `/actas`, `/helvis`, `/hseq` → corporativos; **una ruta no mapeada exige Administrador** (toda página nueva debe seguir los patrones o agregarse allí). `GuardiaAcceso` la aplica en `MainLayout` antes de dibujar; `PermisosService` (caché 1 min) entrega el `AccesoUsuario` que filtran el menú, el inicio (oculta cifras de dinero sin Costos), proyectos y HSEQ.
+- Decisiones de la usuaria: niveles Ver/Editar/Aprobar; HSEQ por área; contraseña fijada por el admin; perfiles editables; un usuario con `PermisosConfigurados = false` conserva acceso total hasta que se guarde en el panel. Aprobar un informe y validar un documento exigen Aprobar. Login bloquea inactivos y registra el último ingreso.
+- ⚠ El `DatabaseSeeder` trae contraseñas fijas en el repo público: deben cambiarse desde el panel.
+
+---
+
+## 41. Respaldos automáticos de la base de datos
+
+Hasta el 2026-10-29 `renergeia-db` (Cloud SQL, POSTGRES_15) no tenía copias. Ahora:
+
+- **Capa 1**: copias automáticas diarias 00:00 Colombia, 30 retenidas + PITR 7 días.
+- **Capa 2**: workflow `respaldo-db-diario` (`infra/respaldos/respaldo-db-diario.yaml`) disparado por Cloud Scheduler a la 01:00 Colombia, que exporta la base a `gs://renergeia-app-respaldos-db/AAAA/MM/renergeia_AAAA-MM-DD_HHMM.sql.gz` (retención 90 d) con la cuenta `respaldo-db@` de permisos mínimos.
+- Respaldo extra antes de una carga masiva o migración riesgosa: `gcloud scheduler jobs run respaldo-db-diario --location=us-central1 --project renergeia-app`.
+- **Nunca restaurar encima de la base en uso**: siempre en una instancia o base aparte. Procedimiento en `directives/respaldos_base_datos.md`.
+
+---
+
+## 42. C3 · Avance de facturación (Costos, 2026-11-14)
+
+Pestaña **C3** del módulo de Costos (`CostosFacturacion.razor`, `FacturacionService`, cálculo puro en `Core/Helpers/CalculoFacturacion`), construida a partir del Excel `LMSGE-CFOG01 - Control de Facturación`:
+
+- **Entidades** (migración `AddFacturacionC3`): `ContratoFacturacion` (valor de venta editable, % de obra y de hitos, plazo de pago), `ItemFacturacion` (ligado a actividades del cronograma por **código WBS**, para sobrevivir reprogramaciones), `CorteFacturacion` (Mensual/Anticipo; Borrador → ActaGenerada → Facturada; totales congelados al generar el acta) y `DetalleCorteFacturacion`.
+- **Reglas**: 80 % por avance de obra + 20 % por hitos finales (culminación mecánica 5, sustancial 5, aceptación provisional 10); anticipo amortizado en el mismo % de cada factura; régimen IVA pleno / AIU 14-1-5 (IVA solo sobre la U) / exento; % sugerido por ítem = promedio ponderado por duración desde el cronograma, ajustable a mano.
+- **Acta imprimible** en `/proyectos/{id}/costos/acta/{corteId}` con **formato provisional** (la usuaria entregará el oficial). Registro manual de factura con fecha estimada de pago.
+- El **Consolidado** toma los Ingresos del flujo de caja de las facturas del C3 y deja de permitir digitarlos cuando el proyecto tiene facturas.
+
+---
+
+## 43. Documentación generada (manuales y presentaciones)
+
+| Documento | Fuente | Cómo se regenera |
+|---|---|---|
+| Manual de usuario (20 capítulos) | `docs/manual/*.md` | `node docs/build-pdf/build.js usuario` → PDF con portada y colores de marca |
+| Manual general para gerencia | `docs/manual-general/Manual-General-RenergeIA.md` | `node docs/build-pdf/build.js general` |
+| Instructivo Helvis | `docs/instructivo-helvis/Instructivo-Helvis-WhatsApp.md` | `node docs/build-pdf/build.js helvis` |
+| Los tres en la **plantilla oficial Word** MA-SG-GC-001-A + `Pendientes.docx` | mismos Markdown + `docs/build-word/preliminares/*.md` | `powershell -File docs/build-word/generar.ps1` → `docs/word/*.docx` (campos de control documental quedan en amarillo) |
+| Manual de Evaluaciones HSE | `docs/manual-evaluaciones/` | `build_manual.js` (docx-js) |
+| Presentaciones (gerencia, evaluaciones) | `docs/presentacion-*/build_deck.js` | `node build_deck.js` (pptxgenjs) |
+
+Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (usar "Presupuesto base" y "Seguimiento de pagos"); no editar PDF ni `.docx` a mano salvo los campos en amarillo; al cambiar un módulo se actualiza su capítulo y se regenera.
+
+---
+
+## 44. Estado actual y pendientes (noviembre 2026)
 
 > Fotografía de **dónde vamos** al 29 de noviembre de 2026. El detalle técnico de cada módulo está en su sección o en el "Registro de aprendizajes" de `CLAUDE.md`; aquí va el resumen para retomar el trabajo.
+
+### Revisiones en producción
+
+| Plataforma | Revisión | Último cambio desplegado |
+|---|---|---|
+| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00217` | C3 · Avance de facturación (2026-11-14) |
+| Evaluaciones HSE — `evaluacion-hse` | `evaluacion-hse-00062` | Área Calidad y opción "Otra…" en el editor (2026-11-29) |
 
 ### Dónde vamos — lo construido desde octubre de 2026
 
@@ -2592,16 +2693,50 @@ El botón **Importar** (componente `ImportarTesoreria.razor` + `TesoreriaImportS
 
 **Helvis en producción (trámites ante Meta)**
 
-- [ ] Aprobación del **nombre visible** "Renergeia Group".
-- [ ] **Método de pago** en el Administrador de WhatsApp (sin él, Helvis solo responde y no puede iniciar conversaciones).
+- [ ] Aprobación del **nombre visible** "Renergeia Group" (hoy en WhatsApp se ve "BOT Renergeia").
+- [x] **Método de pago** registrado por IT (Mastercard ···4416, moneda **COP**, facturado a Renergeia Colombia SAS). Pendiente: captura de *Administrador de WhatsApp → Configuración de pagos* que confirme que quedó asignado a la cuenta de WhatsApp **ID 1571718120841130** (+57 312 8751116), y la factura mensual de Meta.
 - [ ] **Verificar la empresa** para subir el límite de conversaciones iniciadas por la empresa.
 - [ ] **Plantillas aprobadas** → Etapa 4: mensajes que Helvis envía solo (recordatorios por horario, avisos fuera de la ventana de 24 h).
+- [ ] **Línea Claro**: bajar la eSIM al plan mínimo o prepago **conservando el número** (solo debe recibir los SMS/llamadas de verificación de Meta; no usa datos ni minutos). La eSIM no se activa en la app de WhatsApp de ningún celular.
+- [ ] **Uso en obra**: registrar en `/helvis` a las personas de obra, asignarles actividades, cargar **cantidades y unidades** del cronograma (Juan / Yesid) y hacer una prueba real completa (reporte, foto, "Terminé por hoy", aprobación). Primer uso real: Juan Francisco, 09/11/2026.
+- [ ] Decisiones L, M, N y O del panel de revisión (además de K). S04: si se quiere el nombre y la empresa del número desconocido como datos aparte, programar un paso que los pregunte (hoy llega el nombre del perfil de WhatsApp y el enlace a la conversación).
+
+**Costos mensuales estimados de Helvis** (25–30 usuarios; enviados a IT el 11/11/2026):
+
+| Concepto | Uso normal / mes | Tope sugerido |
+|---|---|---|
+| Meta – WhatsApp Business (COP 2,95 por mensaje que envía el bot; 1.000 respuestas gratis al mes; lo que escriben las personas no cuesta) | ≈ COP 50.000 | COP 100.000 |
+| IA, cuando se active: API de Claude Haiku 5.5 **o** OpenAI gpt-6-luna (ambas US$ 0,10 / 0,50 por millón de tokens) | ≈ US$ 10 | US$ 20 |
+| Línea Claro (mantener el número) | Plan mínimo / recarga | — |
+
+**IA en Helvis (propuesta aprobada en concepto, no iniciada)**
+
+- [ ] IT crea la cuenta de **API** (recomendada console.anthropic.com) con saldo prepagado y tope de US$ 20/mes. Una suscripción de chat (Pro, Plus, Business) **no** sirve para conectar el bot.
+- [ ] Fase 1: la IA entiende el texto libre del reporte y redacta respuestas naturales; el código sigue validando y guardando (nada se guarda sin confirmación). Fase 2: consultas con análisis ("¿cómo vamos?"). Fase 3: causas de atraso y planes de acción (§10 de la especificación).
+
+**C3 · Avance de facturación (además del acta oficial)**
+
+- [ ] Prueba con datos reales por la usuaria (La Soberana → Costos → C3).
+- [ ] Recibir el **audio** de indicaciones transcrito (no se procesan audios) y ajustar.
+- [ ] Definir si el **anticipo lleva IVA** (hoy va sin IVA, como en el Excel).
+- [ ] Importar los ítems desde el Excel de Control de Facturación (hoy se crean en pantalla).
+- Referencias: maqueta claude.ai/artifact/Rn9xpMcB4eqSFyfBCKgoKv · página del acta `/proyectos/{id}/costos/acta/{corteId}` · cálculo en `Core/Helpers/CalculoFacturacion.cs`.
+
+**Traslado de cuentas a la empresa** (inventario del 14/11/2026: hoy todo está a nombre de la cuenta personal de la usuaria)
+
+- [ ] Cuenta de Google corporativa y **cuenta de facturación de Google Cloud con tarjeta de la empresa**. La facturación actual `01BA88-414724-57EEBB` es personal y paga `renergeia-app` y `renergeia-evaluaciones`; cambiar ambos proyectos sin dejarlos ni un momento sin facturación.
+- [ ] Cuenta corporativa como **dueña** de `renergeia-app`, `actas-renergeia` y `renergeia-evaluaciones` (este último hoy tiene como único dueño a una persona externa, Carlos Betancur).
+- [ ] Nueva **clave de Gemini** desde la cuenta corporativa (hoy en el proyecto personal `gen-lang-client-0547009183`).
+- [ ] **GitHub**: transferir `luisabecerra22/RenergeIA` a una organización de la empresa y ponerlo **privado**.
+- [ ] **Meta**: dar administración a una persona de la empresa (hoy se usa el Facebook personal "Liz Becerra"; la app "Bot Renergeia" la administra btodigital).
+- [ ] **Dominio**: publicar la plataforma en un subdominio de la empresa (sugerido `app.renergeia.com`). IT agrega un registro TXT de verificación y un CNAME; el certificado HTTPS es automático y gratis; no requiere comprar dominio. Después, actualizar `WhatsApp__UrlApp` para que los enlaces de Helvis usen el dominio.
 
 **Seguridad y operación**
 
 - [ ] Cambiar desde el panel de usuarios las **contraseñas fijas del `DatabaseSeeder`** (admin y cuenta de Luisa; el repo es público).
 - [ ] Configurar los permisos de cada usuario: mientras no se guarden, conservan el acceso total.
-- [ ] **CI/CD con GitHub Actions**: la service account ya existe; faltan los roles IAM, la key como secreto `GCP_SA_KEY` y el workflow (ver `TRASPASO-Y-ESTADO.md` §5).
+- [ ] **CI/CD con GitHub Actions**: la service account ya existe; faltan los roles IAM, la key como secreto `GCP_SA_KEY` y el workflow (ver `TRASPASO-Y-ESTADO.md` §5). Evitaría además las subidas lentas desde este PC: el deploy del 14/11/2026 falló dos veces porque la subida (~240 MB) superó 5 minutos; se resolvió con `CLOUDSDK_CORE_HTTP_TIMEOUT=3600` antes de `gcloud run deploy`.
+- [ ] Regenerar el instructivo de Helvis (Word/PDF): aún dice que la Etapa 2 está "en preparación".
 - [ ] **Facturación de Gemini** para las funciones con IA (hoy da 429).
 
 **Mejoras ya identificadas**
@@ -2609,7 +2744,11 @@ El botón **Importar** (componente `ImportarTesoreria.razor` + `TesoreriaImportS
 - [ ] Curva S ponderada por **costo u horas-hombre** (hoy es por duración).
 - [ ] Planificación documental leída desde **SharePoint** y **notificaciones por correo** (requieren una app registrada en Microsoft 365, la registra IT).
 - [ ] **"La Oficina"** (agentes por área): Fase 0 sin IA con la bandeja única de solicitudes (ver `TRASPASO-Y-ESTADO.md` §5).
-- [ ] **Evaluaciones HSE:** envío real del certificado por correo.
+- [ ] **Evaluaciones HSE:** envío real del certificado por correo. El código ya existe (`src/lib/email.ts`, Resend) y `MAIL_FROM` está en Cloud Run; **falta `RESEND_API_KEY`**. Si Calidad va a administrar sus propias evaluaciones, crear en Usuarios una cuenta de rol `area` con área `calidad`.
+
+**Helvis — desarrollo pendiente (después de la Etapa 4)**
+
+- [ ] Revisiones del informe (001-0, 001-1…), PDF del informe adjunto por WhatsApp, reparto de maquinaria y recursos compartidos, planes de acción y escalamiento de pagos.
 
 ---
 

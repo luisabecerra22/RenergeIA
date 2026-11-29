@@ -2,7 +2,7 @@
 
 > **Propósito:** que cualquier persona o cuenta de IA (Claude u otra) retome el trabajo sin perder el hilo.
 > Aquí está **dónde vamos, qué está hecho, qué queda pendiente y hacia dónde queremos llegar**.
-> **Última actualización:** 2026-09-16.
+> **Última actualización:** 2026-11-29 (secciones 2, 5 y 7 al día; el detalle completo de estado y pendientes está en `GUIA_DE_DESARROLLO.md` §44).
 
 ---
 
@@ -35,22 +35,27 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 
 ## 2. Estado actual (qué está hecho y funcionando)
 
-### Evaluaciones HSE (lo más reciente — sept. 2026)
-- Plataforma en producción con panel admin de 6 pestañas: **Resultados, Evaluaciones, Dashboard, Asistencia, Personal, Usuarios**.
-- **Roles**: `admin` (ve todo) y `area` (ve solo su área: `hse`, `rrhh`).
-- **Pestaña Personal** (creada en esta etapa): planta de personal (importar Excel, CRUD, buscar y filtrar por área/cargo/proyecto/trabajo), **matriz de asistencia ✓/✗** por evaluación con **% de asistencia**, toggles para mostrar/ocultar evaluaciones (recalculan el %), filtro ✓/✗ por evaluación, botón **Actualizar** y **Exportar a Excel**.
-- La matriz marca ✓ si la persona tiene **asistencia registrada O presentó la evaluación** (cruce por cédula).
-- Ajustes UI: tabla ordenada alfabéticamente, fuente Montserrat en todos los controles de formulario, se retiró el aviso de “certificado enviado por correo”.
-- Último commit: `633d3ce` en `main` (ya en GitHub).
+> Mapa completo con fechas, hitos y pendientes: `GUIA_DE_DESARROLLO.md` **sección 44**. Aquí va el resumen.
 
-### RenergeIA (.NET) — resumen
-- Plataforma EPC con módulos de Proyectos, WBS (con versiones de cronograma), Informe Diario, Documentos, Costos, Histogramas, Clima, HSEQ (Calidad/Ambiental/Social/Seguridad), Dashboard, Alertas.
-- Detalle completo en `GUIA_DE_DESARROLLO.md` (32 secciones) y `docs/`.
-- **Manual de usuario** (para quien usa la app): `docs/manual/README.md`, un capítulo por módulo con paso a paso y "Qué hacer en caso de…". Sus notas "⚠ Por confirmar" son decisiones o fallas pendientes de revisar.
-- **Documentos (sept. 2026):** carga de la Planificación Documental FO-SI-GC-002-1 por proyecto sin duplicar, alertas de días sin atender (amarillo 4 / rojo 8), responsables internos por área, validación y Redline/As-Built. Desde el 26/09/2026: columna Acciones fija al inicio, edición en ventana modal con todos los campos, estado **No aplica** con motivo, Informe PDF corregido (Blob) y `main{min-width:0}` para que las tablas anchas no ensanchen la página. El módulo **No Conformidades** del menú del proyecto se retiró (duplicaba HSEQ → Calidad; la ruta vieja redirige).
-- **Informe Diario (2026-09-28):** el PDF incluye la Curva S al corte del informe y Programado vs Real por disciplina antes de la tabla, y comentarios por disciplina (tabla `ComentariosDisciplinaInforme`) al final.
-- **Dashboard / Curva S (2026-09-26):** curva ponderada por duración de cada actividad hoja (hitos sin peso), categorías con peso configurables por códigos WBS (Suministro 25 · Ingeniería 10 · Construcción 50 · Línea y pruebas 15), botón **Histórico real** para pegar la serie fecha + % real del informe interno (tabla `PuntosCurvaReal`), línea real reconstruida por actividad desde el primer informe diario, selector de alcance "Todo el proyecto" / "Solo construcción" (Civil, Mecánica, Eléctrica) y tarjetas de avance con el mismo cálculo. Detalle en el registro de aprendizajes de `CLAUDE.md` y en `docs/manual/14-dashboard-proyecto.md`.
-- Versión en producción al momento de este traspaso: v38 (Cloud Run `renergeia-web`).
+| Plataforma | Revisión en producción | Último cambio |
+|---|---|---|
+| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00217` | C3 · Avance de facturación (2026-11-14) |
+| Evaluaciones HSE — `evaluacion-hse` | `evaluacion-hse-00062` | Área **Calidad** y opción **"Otra…"** con texto libre en el editor (2026-11-29) |
+
+### RenergeIA (.NET) — lo construido entre octubre y noviembre de 2026
+- **Compromisos** (`/actas`): actas de reunión migradas de "Actas IA" (ZIP) y carga de actas **Word** una a una que complementa sin reescribir; tablero, detalle y **Seguimiento por persona** con % de cumplimiento. Firebase y la carpeta Actas IA siguen intactas (guía §37).
+- **Helvis** (asistente de WhatsApp, `/helvis`): número real +57 312 8751116; identidad por celular registrado; reporte de avance por texto natural con confirmación, fotos, revisión del informe (Aprobar/Devolver) y bloqueos que crean restricciones; panel con contactos, conversaciones, asignaciones y editor de respuestas. **No** envía mensajes por horario todavía (exige plantillas aprobadas por Meta) (guía §33 y §38).
+- **Centro de control**: inicio y dashboard del proyecto comparten `PortafolioService` (avance, brecha, índice de cumplimiento, sobrecosto, bloqueos, estado con umbrales propuestos) (guía §39).
+- **Usuarios y permisos** (`/configuracion/usuarios`): niveles Ver/Editar/Aprobar por proyecto y módulo, perfiles, bitácora; una ruta nueva no mapeada exige Administrador (guía §40).
+- **Respaldos de la BD**: copias automáticas de Cloud SQL + exportación diaria a `gs://renergeia-app-respaldos-db` (guía §41 y `directives/respaldos_base_datos.md`).
+- **C3 · Avance de facturación** en Costos: contratos, ítems ligados al cronograma, cierres mensuales con acta provisional, facturas e ingresos al Consolidado (guía §42).
+- **Documentación**: manual de usuario (20 capítulos), manual general e instructivo de Helvis en PDF y en la plantilla oficial Word (guía §43).
+- Módulos anteriores (Proyectos, Cronograma, Informe Diario, Documentos, Costos con Seguimiento de pagos, Histogramas, Clima, HSEQ, Dashboard/Curva S): detalle en la guía §1–§36 y en `docs/manual/`.
+
+### Evaluaciones HSE
+- Panel admin de 6 pestañas (Resultados, Evaluaciones, Dashboard, Asistencia, Personal, Usuarios); roles `admin` y `area`.
+- Las **áreas son datos** (colección `areas` de Firestore). Desde el 2026-11-29 se garantizan **HSE, Recursos Humanos y Calidad** (`src/lib/areas.ts`) y el editor de evaluaciones ofrece **"Otra…"** con campo de texto que crea el área al guardar.
+- Pestaña Personal con matriz de asistencia ✓/✗ (asistencia registrada O evaluación presentada) y exportación a Excel.
 
 ---
 
@@ -62,6 +67,7 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 | `renergeia-administrador` | admin | — |
 | `hseq` | area | hse |
 | `rrhh` | area | rrhh |
+| *(por crear si se requiere)* | area | calidad |
 
 > **Las contraseñas NO se guardan en este repo** (es público). Están en el manual interno:
 > `docs/Manual-Plataforma-Evaluaciones-HSE.pdf` (ese archivo está en `.gitignore`, solo existe local).
@@ -86,7 +92,7 @@ gcloud builds submit \
 # 2) deploy de esa imagen
 gcloud run deploy evaluacion-hse \
   --image us-central1-docker.pkg.dev/renergeia-evaluaciones/cloud-run-source-deploy/evaluacion-hse:latest \
-  --region us-central1 --project renergeia-evaluaciones --allow-unauthenticated --port 8080 --timeout=3600 --session-affinity --quiet
+  --region us-central1 --project renergeia-evaluaciones --allow-unauthenticated --port 8080 --min-instances=1 --quiet
 ```
 (Se ejecuta desde `evaluacion-hse/`; hay un `.gcloudignore` que reduce el upload.)
 
@@ -103,39 +109,32 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 
 ## 5. PENDIENTES (lo que falta)
 
+> Lista completa y ordenada por prioridad en `GUIA_DE_DESARROLLO.md` **sección 44**. Resumen:
+
+### Helvis / Meta (destraba la Etapa 4: mensajes que Helvis inicia por horario)
+- [ ] Método de pago en el Administrador de WhatsApp; aprobación del nombre visible "Renergeia Group"; verificación de la empresa.
+- [ ] Plantillas aprobadas (recordatorio de reporte, aviso a aprobadores, aviso de bloqueo, número desconocido). Hasta entonces los avisos que inicia Helvis pueden fallar (131037 / fuera de 24 h).
+- [ ] Decisiones J (menú de lista) y K (vigencia 12 h) de la usuaria; probar el flujo de número desconocido con el número real; cargar teléfonos del equipo y cantidades/unidades del cronograma.
+
+### Decisiones por confirmar con la usuaria / gerencia
+- [ ] Umbrales de estado del Centro de control (hoy propuestos).
+- [ ] Formato oficial del acta de avance del C3 y validación de IVA/AIU/amortización con contabilidad.
+- [ ] Regla de Documentos cuando app y Excel difieren; "Puntos por confirmar" del manual (`docs/word/Pendientes.docx`); campos amarillos de control documental de los Word.
+- [ ] Cambiar desde el panel las contraseñas fijas del `DatabaseSeeder` (repo público) y confirmar los perfiles de acceso por defecto.
+
+### Compromisos (actas)
+- [ ] Auditoría de Firebase y cuándo apagar "Actas IA"; vínculo manual `ProyectoActa` → `Proyecto` en la UI; probar la carga Word con base de datos.
+
+### Infraestructura
+- [ ] **CI/CD con GitHub Actions**: la service account `github-actions-deploy@renergeia-app.iam.gserviceaccount.com` YA existe (no recrearla). Faltan los roles IAM (`roles/run.admin`, `roles/artifactregistry.writer`, `roles/iam.serviceAccountUser`, `roles/cloudbuild.builds.editor`; bloqueado por el clasificador: lo ejecuta la usuaria o se hace en la consola), la key como secreto `GCP_SA_KEY` y `.github/workflows/deploy.yml`.
+- [ ] Gemini: facturación/cuota (429 `RESOURCE_EXHAUSTED`). Dominio `app.renergeia.com`.
+
 ### Evaluaciones HSE
-- [ ] **Envío del certificado por correo.** Hoy la persona solo lo **descarga** en pantalla; el aviso de “enviado por correo” se retiró de la UI. Falta configurar el envío real (Resend: `RESEND_API_KEY`, `MAIL_FROM`) y reactivar el aviso.
+- [ ] **Certificado por correo**: `src/lib/email.ts` (Resend) ya existe y `MAIL_FROM` está en Cloud Run; falta `RESEND_API_KEY`. Mientras tanto solo se descarga.
+- [ ] Si Calidad va a administrar sus evaluaciones, crear una cuenta de rol `area` con área `calidad`.
 
-### RenergeIA (.NET) — CI/CD (para que el deploy no dependa del PC local)
-Estado: la **service account `github-actions-deploy@renergeia-app.iam.gserviceaccount.com` YA está creada**. Falta (retomar exactamente desde aquí, no recrear la cuenta):
-- [ ] Otorgar roles IAM a esa cuenta sobre `renergeia-app`: `roles/run.admin`, `roles/artifactregistry.writer`, `roles/iam.serviceAccountUser`, `roles/cloudbuild.builds.editor`.
-- [ ] Generar la key JSON (`gcloud iam service-accounts keys create`).
-- [ ] Guardarla como secreto de GitHub `GCP_SA_KEY` (`gh secret set` o web), y borrar el JSON local.
-- [ ] Crear `.github/workflows/deploy.yml` que haga `dotnet publish` + deploy a Cloud Run en cada push a `main`.
-- **Nota:** el paso de roles IAM fue **bloqueado por el clasificador de seguridad**; la usuaria debe autorizarlo/ejecutarlo (su terminal o la consola web de GCP → IAM & Admin).
-
-### RenergeIA (.NET) — Dashboard / Curva S
-- [ ] Ponderar la Curva S por **costo u horas-hombre** (hoy es por duración) si la usuaria quiere que coincida exactamente con la curva del informe interno; requiere traer esa información del cronograma (.mpp) o de la BOM.
-- [ ] Confirmar con la usuaria que las actividades del WBS tengan **disciplina** asignada para que el alcance "Solo construcción" funcione.
-- [x] Histórico real de La Soberana cargado el 2026-09-26 desde `COS5SO - Informe Diario La Soberana 09.07.2026.xlsx` (hoja Curva S General): total 158 puntos (09/02 → 16/07/2026, 41,52 %) y construcción 95 puntos (→ 30,03 %). Categorías con peso configuradas (25/10/50/15). Pendiente: registrar informes diarios semanales sobre el cronograma vigente para que la curva siga sola; los hitos finales 2.14, 2.15 y 2.16 quedaron en Línea y pruebas (28/09/2026); ya no hay actividades sin categoría.
-
-### RenergeIA (.NET) — Documentos
-- [ ] Lectura automática de la planificación documental desde **SharePoint** (requiere registrar una app en Microsoft 365 / Graph con permiso de solo lectura).
-- [ ] Notificaciones por correo a los responsables de documentos en rojo.
-- [ ] Confirmar con la usuaria la regla cuando app y Excel difieren (hoy gana lo editado en la app, con opción "Usar Excel").
-
-### RenergeIA (.NET) — "La Oficina" (agentes por área, inspirado en el kit Pulpo) — decidido 2026-09-25
-Concepto: al hacer clic en el logo aparece una **oficina estilo Pixar** con 6 personajes, uno por área; el personaje **levanta la mano** mientras su área tenga solicitudes pendientes para la usuaria; clic en el personaje → lista de pendientes con enlace a la pantalla donde se resuelven. Referencia conceptual: carpeta `Pulpo Starter — kit para la clase` (Downloads, fuera del repo). **No se usa Pulpo tal cual** (es para un PC local con Codex/React/SQLite); se reconstruye la idea dentro de RenergeIA.
-Agentes confirmados por la usuaria: **Costos, Documental, HSEQ, Planeación, Seguimiento, Administrativo (respaldo)** + un "jefe de oficina" que revisa correo/SharePoint y reparte.
-Fases:
-- [ ] **Fase 0** — Oficina + bandeja única de Solicitudes, SIN IA: reúne los pendientes que la app ya calcula (documentos sin atender, OC sobrepasadas, facturas sin código, nombres de nómina por confirmar, vencimientos, etc.). Imágenes: 6 personajes × 2 poses + oficina vacía, prompts en `docs/oficina/prompts-personajes.md`; los PNG van en `docs/oficina/` (la usuaria los genera).
-- [ ] **Fase 1** — Buzón de entrada: el correo de la empresa es **Outlook / Microsoft 365** y los archivos (BOM, tesorería, cronograma, planificación documental) viven en **SharePoint**. Se conecta con **Microsoft Graph** (una sola app registrada cubre correo + SharePoint). **El registro de la app lo hace IT**; cuando llegue el momento, entregarle a la usuaria los pasos/permisos exactos para solicitarlo. El jefe de oficina reconoce archivos por nombre/contenido (determinista), crea la solicitud y, al aprobar, ejecuta los importadores existentes. Reglas heredadas de Pulpo: cursor, dedupe por id, fallo ≠ procesado.
-- [ ] **Fase 2** — Chat con IA por agente con herramientas de solo lectura; toda acción que modifique datos o salga hacia afuera pasa por aprobación (Aprobar / Rechazar / Pedir cambios), validada en el servidor. Requiere facturación de Gemini.
-- [ ] **Fase 3** — Revisión programada con Cloud Scheduler (Cloud Run apaga instancias; no sirve un cron dentro de la app).
-
-### Documentación / repo
-- [ ] Revisar con la usuaria los "⚠ Por confirmar" del manual de usuario (`docs/manual/`) y completar el manual a medida que cambien los módulos.
-- [ ] El repo es **público** → el manual con contraseñas queda **fuera** (en `.gitignore`). Si se quiere versionar el manual, pasar a un repo **privado** o quitarle la tabla de contraseñas.
+### Mejoras identificadas (sin fecha)
+- [ ] Curva S ponderada por costo u horas-hombre; Documentos desde SharePoint (Graph, lo registra IT) y correos a responsables; **"La Oficina"** (agentes por área, decidido 2026-09-25, fases 0–3, sin iniciar); exportación PDF nativa; PWA para campo.
 
 ---
 
@@ -151,10 +150,12 @@ Fases:
 
 ## 7. Hacia dónde queremos llegar (rumbo)
 
-Objetivo general: una plataforma corporativa de Renergeia que centralice la gestión EPC (RenergeIA .NET) y el cumplimiento HSE/SST con evaluaciones, asistencia y trazabilidad del personal (Evaluaciones HSE).
+Objetivo general: una plataforma corporativa de Renergeia que centralice la gestión EPC (RenergeIA .NET), el seguimiento de compromisos de las reuniones, la conversación con el equipo de obra por WhatsApp (Helvis) y el cumplimiento HSE/SST con evaluaciones, asistencia y trazabilidad del personal (Evaluaciones HSE).
 
-Rumbo cercano concreto (ya identificado):
-1. Cerrar el **envío de certificados por correo** en Evaluaciones HSE.
-2. Terminar el **CI/CD** de RenergeIA para desplegar desde GitHub Actions (sin depender del PC).
+Rumbo cercano concreto (noviembre 2026):
+1. **Helvis Etapa 4**: con método de pago, nombre visible aprobado y plantillas, activar los recordatorios y avisos que Helvis inicia por horario.
+2. **Cerrar las decisiones de gerencia**: umbrales del Centro de control, formato oficial del acta C3, puntos por confirmar del manual.
+3. **CI/CD** de RenergeIA para desplegar desde GitHub Actions (sin depender del PC).
+4. **Certificado por correo** en Evaluaciones HSE (`RESEND_API_KEY`).
 
-> 🔎 **Por confirmar con la usuaria** (dejar que ella defina/priorice el rumbo de mediano plazo): reportes/indicadores adicionales en Evaluaciones HSE, recordatorios automáticos a quienes no han presentado, integración entre ambas plataformas, y cualquier módulo nuevo. Antes de asumir metas nuevas, **preguntar**.
+> 🔎 **Por confirmar con la usuaria** antes de asumir metas nuevas: "La Oficina" (agentes por área), SharePoint/Outlook vía Graph, IA en la lectura de reportes de Helvis, integración entre ambas plataformas y cualquier módulo nuevo. **Preguntar primero.**
