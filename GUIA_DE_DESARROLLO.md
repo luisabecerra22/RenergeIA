@@ -2,12 +2,13 @@
 
 > Documento de referencia completo del proceso de construcción de la plataforma RenergeIA.
 > Audiencia: equipo interno de Renergeia S.A.S. / desarrolladores que incorporen el proyecto.
-> Última actualización: **30 de septiembre de 2026 — Subproyecto Evaluaciones HSE (Next.js) documentado (nueva sección 32): módulos, despliegue, mejoras (exportar asistencia, rediseño de login, certificado Montserrat), incidente/operación de facturación + `min-instances=1`, y documentación generada (manual y presentación)**
+> Última actualización: **29 de noviembre de 2026 — Nueva sección 37: estado actual (Compromisos, Centro de control, Helvis con número real, permisos, respaldos, manuales, C3 de facturación) y lista de pendientes**
 
 ---
 
 ## Tabla de contenido
 
+0. [Estado actual, rumbo y pendientes (29/11/2026)](#0-estado-actual-rumbo-y-pendientes-al-29-de-noviembre-de-2026)
 1. [Contexto del proyecto](#1-contexto-del-proyecto)
 2. [Visión general de la arquitectura](#2-visión-general-de-la-arquitectura)
 3. [Stack tecnológico](#3-stack-tecnológico)
@@ -41,7 +42,11 @@
 31. [Módulo HSEQ Seguridad — Matriz de Riesgos IPERV e Inspecciones con IA](#31-módulo-hseq-seguridad--matriz-de-riesgos-iperv-e-inspecciones-con-ia)
 32. [Subproyecto: Plataforma de Evaluaciones HSE (Next.js)](#32-subproyecto-plataforma-de-evaluaciones-hse-nextjs)
 33. [Canal de WhatsApp — Webhook y configuración en Meta Business](#33-canal-de-whatsapp--webhook-y-configuración-en-meta-business)
-34. [Glosario](#glosario)
+34. [Módulo de Costos integrado al Seguimiento de pagos](#34-módulo-de-costos-integrado-al-seguimiento-de-pagos-evolución-septiembreoctubre-2026)
+35. [Histograma de Personal automático](#35-histograma-de-personal-automático)
+36. [Cronograma de Actividades](#36-cronograma-de-actividades-antes-wbs--actividades)
+37. [Estado actual y pendientes (noviembre 2026)](#37-estado-actual-y-pendientes-noviembre-2026)
+38. [Glosario](#glosario)
 
 ---
 
@@ -1578,7 +1583,7 @@ git diff HEAD~1              # Qué cambió en el último commit
 
 **Pendiente Fase 1:**
 - [ ] Configurar `Anthropic:ApiKey` real en `appsettings.json`
-- [ ] Gestión de usuarios desde la UI (CRUD de cuentas)
+- [x] Gestión de usuarios desde la UI (panel de usuarios y permisos, 2026-10-29)
 - [ ] Carga de archivos físicos de documentos
 - [ ] Generación de reportes PDF (QuestPDF)
 - [ ] Sistema de Alertas automáticas con notificaciones
@@ -1597,7 +1602,7 @@ git diff HEAD~1              # Qué cambió en el último commit
 - [ ] Reportes automáticos por email
 - [ ] Integración IA con Gemini API
 - [ ] Valor Ganado (EVM): CPI, SPI avanzado, EAC
-- [ ] Integración WhatsApp vía Meta Business Manager
+- [x] Integración WhatsApp vía Meta Business Manager (Helvis, ver §33)
 
 ### Fase 3 — Avanzada (meses 9-14)
 
@@ -2551,6 +2556,60 @@ El botón **Importar** (componente `ImportarTesoreria.razor` + `TesoreriaImportS
 - Las actividades de **nivel 1 son títulos de sección**: fondo gris, sin avance, fechas, disciplina ni estado, y no cuentan en las tarjetas (Activas/Completadas/En progreso/Con problemas).
 - **"Cargar plantilla EPC"** lee el cronograma Timing Template `.mpp` embebido (`RenergeIA.Web/Plantillas/Cronograma_EPC_Template.mpp`) y desplaza las fechas al inicio planeado del proyecto; para cambiar la plantilla basta reemplazar ese archivo y publicar.
 - **"Reiniciar plantilla" nunca borra avances del Informe Diario**: si la versión tiene registros, se crea una versión nueva con la plantilla y la actual queda Histórica.
+
+---
+
+## 37. Estado actual y pendientes (noviembre 2026)
+
+> Fotografía de **dónde vamos** al 29 de noviembre de 2026. El detalle técnico de cada módulo está en su sección o en el "Registro de aprendizajes" de `CLAUDE.md`; aquí va el resumen para retomar el trabajo.
+
+### Dónde vamos — lo construido desde octubre de 2026
+
+| Fecha | Módulo / cambio | Estado | Dónde está el detalle |
+|---|---|---|---|
+| 2026-10-20 | **Compromisos** (`/actas`): actas de reunión y compromisos migrados de Actas IA, importador ZIP con simulación y reversión, tablero y vista gerencial | En producción | Aprendizaje 2026-10-20 |
+| 2026-10-21 | **Centro de control** (inicio) y Dashboard con una sola fuente de indicadores (`PortafolioService`): estados, brecha, fecha proyectada, costo al cierre, bloqueos | En producción (umbrales por aprobar) | Aprendizaje 2026-10-21 |
+| 2026-10-22 → 11-11 | **Helvis (WhatsApp)**: contactos y permisos, historial, menú por proyecto, reporte de avance conversacional, fotos, revisión del informe (aprobar/devolver), bloqueos → restricciones, respuestas editadas por la usuaria | En producción con número real | §33 y aprendizajes 2026-10-22, 10-29, 11-03, 11-09 |
+| 2026-10-26 | **Compromisos**: carga de actas Word una a una y **Seguimiento por persona** con % de cumplimiento | En producción | Aprendizajes 2026-10-26 |
+| 2026-10-29 | **Respaldos automáticos** de la base de datos (copias diarias + exportación diaria a Cloud Storage) | Activo y probado | `directives/respaldos_base_datos.md` |
+| 2026-10-29 | **Usuarios y permisos** por proyecto y módulo (`/configuracion/usuarios`): niveles Ver/Editar/Aprobar, perfiles, bitácora | En producción | Aprendizaje 2026-10-29 |
+| 2026-10-28 → 10-30 | **Manuales**: general, de usuario e instructivo de Helvis en PDF con colores de marca y en la plantilla oficial de manuales (Word) | Borrador cargado en SharePoint | `docs/build-pdf`, `docs/build-word`, `docs/word/` |
+| 2026-11-03 | **Número real de Helvis** +57 312 8751116 conectado | En producción | §33 "Número real conectado" |
+| 2026-11-14 | **C3 · Avance de facturación** en Costos: contratos, ítems ligados al cronograma, cortes mensuales, AIU/IVA/anticipo, acta imprimible; los ingresos del Consolidado salen del C3 | En producción (acta con formato provisional) | Aprendizaje 2026-11-14 |
+| 2026-11-05 → 11-29 | **Evaluaciones HSE**: áreas base (HSE, Recursos Humanos, Calidad) y opción "Otra…" en el editor | En producción (`evaluacion-hse-00062`) | Aprendizaje 2026-11-05 |
+
+### Qué tenemos pendiente
+
+**Decisiones o insumos de la usuaria / gerencia**
+
+- [ ] **Centro de control:** aprobar los umbrales de estado (Crítico / En riesgo) que hoy son una propuesta.
+- [ ] **C3:** enviar el **formato oficial del acta** de avance para reemplazar el provisional.
+- [ ] **Helvis:** decisión K (vigencia de la selección de proyecto: 12 h, como está hoy, o hasta el fin del día).
+- [ ] **Compromisos:** vincular a mano los proyectos del catálogo de actas que no coinciden por código, decidir cuándo apagar el sistema anterior (Actas IA / Firebase) y hacer después la auditoría de Firebase.
+- [ ] **Documentos:** confirmar la regla cuando la app y el Excel difieren (hoy gana lo editado en la app, con opción "Usar Excel").
+- [ ] **Costos:** reconfirmar que La Soberana es el único proyecto con codificación antigua, y definir los % del semáforo de desfase y las alertas del Presupuesto base vs Real.
+- [ ] **Manuales:** revisar `docs/word/Pendientes.docx` (puntos por confirmar), que control documental complete los campos en amarillo (código, proceso, custodio, firmas) y pasar los documentos de la carpeta temporal de SharePoint a la carpeta oficial.
+
+**Helvis en producción (trámites ante Meta)**
+
+- [ ] Aprobación del **nombre visible** "Renergeia Group".
+- [ ] **Método de pago** en el Administrador de WhatsApp (sin él, Helvis solo responde y no puede iniciar conversaciones).
+- [ ] **Verificar la empresa** para subir el límite de conversaciones iniciadas por la empresa.
+- [ ] **Plantillas aprobadas** → Etapa 4: mensajes que Helvis envía solo (recordatorios por horario, avisos fuera de la ventana de 24 h).
+
+**Seguridad y operación**
+
+- [ ] Cambiar desde el panel de usuarios las **contraseñas fijas del `DatabaseSeeder`** (admin y cuenta de Luisa; el repo es público).
+- [ ] Configurar los permisos de cada usuario: mientras no se guarden, conservan el acceso total.
+- [ ] **CI/CD con GitHub Actions**: la service account ya existe; faltan los roles IAM, la key como secreto `GCP_SA_KEY` y el workflow (ver `TRASPASO-Y-ESTADO.md` §5).
+- [ ] **Facturación de Gemini** para las funciones con IA (hoy da 429).
+
+**Mejoras ya identificadas**
+
+- [ ] Curva S ponderada por **costo u horas-hombre** (hoy es por duración).
+- [ ] Planificación documental leída desde **SharePoint** y **notificaciones por correo** (requieren una app registrada en Microsoft 365, la registra IT).
+- [ ] **"La Oficina"** (agentes por área): Fase 0 sin IA con la bandeja única de solicitudes (ver `TRASPASO-Y-ESTADO.md` §5).
+- [ ] **Evaluaciones HSE:** envío real del certificado por correo.
 
 ---
 
