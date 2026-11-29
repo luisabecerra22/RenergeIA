@@ -3,6 +3,7 @@ import Topbar from "@/components/Topbar";
 import AdminNav from "@/components/AdminNav";
 import GestionUsuarios from "@/components/GestionUsuarios";
 import { getStore } from "@/lib/db";
+import { listarAreas } from "@/lib/areas";
 import { sesionActual } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ export default async function UsuariosPage() {
   if (sesion.rol !== "admin") redirect("/admin");
 
   const store = await getStore();
-  const [admins, areas] = await Promise.all([store.listAdmins(), store.listAreas()]);
+  const [admins, areas] = await Promise.all([store.listAdmins(), listarAreas(store)]);
 
   return (
     <>

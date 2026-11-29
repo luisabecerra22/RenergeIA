@@ -5,10 +5,20 @@ import { useRouter } from "next/navigation";
 import type { Area, Evaluacion, PreguntaConocimiento } from "@/lib/types";
 
 const LETRAS = "abcdefghij";
+/** Valor del selector de área que abre el campo de texto "Otra". */
+const AREA_OTRA = "__otra__";
+
+function normalizarNombre(n: string): string {
+  return n
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .trim()
+    .toLowerCase();
+}
 
 export default function EditorEvaluacion({
   inicial,
-  areas,
+  areas: areasIniciales,
   areaEditable,
 }: {
   inicial: Evaluacion;
@@ -17,6 +27,14 @@ export default function EditorEvaluacion({
 }) {
   const router = useRouter();
   const [ev, setEv] = useState<Evaluacion>(inicial);
+  const [areas, setAreas] = useState<Area[]>(areasIniciales);
+  // Si la evaluación trae un área que ya no está en la lista, se muestra como "Otra" con su id.
+  const [areaSeleccion, setAreaSeleccion] = useState<string>(
+    areasIniciales.some((a) => a.id === inicial.area) ? inicial.area : AREA_OTRA,
+  );
+  const [otraArea, setOtraArea] = useState<string>(
+    areasIniciales.some((a) => a.id === inicial.area) ? "" : inicial.area,
+  );
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [guardando, setGuardando] = useState(false);
@@ -97,15 +115,57 @@ export default function EditorEvaluacion({
     setOk(false);
   }
 
+  /**
+   * Resuelve el área elegida. Si se escogió "Otra", crea el área (o reutiliza
+   * una ya existente con el mismo nombre) y devuelve su id.
+   */
+  async function resolverArea(): Promise<string> {
+    if (!areaEditable || areaSeleccion !== AREA_OTRA) return areaSeleccion;
+    const nombre = otraArea.trim();
+    if (!nombre) throw new Error("Escribe el nombre del área en el campo \"¿Cuál área?\".");
+
+    const existente = areas.find((a) => normalizarNombre(a.nombre) === normalizarNombre(nombre));
+    if (existente) {
+      setAreaSeleccion(existente.id);
+      return existente.id;
+    }
+
+    const res = await fetch("/api/admin/areas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre }),
+    });
+    const data = await res.json();
+    if (res.status === 409) {
+      // Ya existía con otro nombre equivalente: la buscamos en la lista actualizada.
+      const lista = await fetch("/api/admin/areas").then((r) => r.json());
+      const todas: Area[] = lista.areas ?? [];
+      setAreas(todas);
+      const igual = todas.find((a) => normalizarNombre(a.nombre) === normalizarNombre(nombre));
+      if (!igual) throw new Error(data.error || "No se pudo crear el área.");
+      setAreaSeleccion(igual.id);
+      return igual.id;
+    }
+    if (!res.ok) throw new Error(data.error || "No se pudo crear el área.");
+    const nueva: Area = data.area;
+    setAreas((prev) => [...prev, nueva]);
+    setAreaSeleccion(nueva.id);
+    setOtraArea("");
+    return nueva.id;
+  }
+
   async function guardar() {
     setError(null);
     setOk(false);
     setGuardando(true);
     try {
+      const area = await resolverArea();
+      const cuerpo: Evaluacion = { ...ev, area };
+      setEv(cuerpo);
       const res = await fetch(`/api/admin/evaluations/${ev.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(ev),
+        body: JSON.stringify(cuerpo),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "No se pudo guardar.");
@@ -146,17 +206,43 @@ export default function EditorEvaluacion({
         <div className="field" style={{ maxWidth: 260 }}>
           <label>Área</label>
           {areaEditable ? (
-            <select value={ev.area} onChange={(e) => setCampo("area", e.target.value)}>
+            <select
+              value={areaSeleccion}
+              onChange={(e) => {
+                const v = e.target.value;
+                setAreaSeleccion(v);
+                if (v !== AREA_OTRA) setCampo("area", v);
+                else setOk(false);
+              }}
+            >
               {areas.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.nombre}
                 </option>
               ))}
+              <option value={AREA_OTRA}>Otra…</option>
             </select>
           ) : (
             <input value={areas.find((a) => a.id === ev.area)?.nombre ?? ev.area} disabled />
           )}
         </div>
+        {areaEditable && areaSeleccion === AREA_OTRA && (
+          <div className="field" style={{ maxWidth: 360 }}>
+            <label>¿Cuál área?</label>
+            <input
+              value={otraArea}
+              onChange={(e) => {
+                setOtraArea(e.target.value);
+                setOk(false);
+              }}
+              placeholder="ej. Gestión Social"
+              autoFocus
+            />
+            <small style={{ color: "#555" }}>
+              Al guardar, el área se crea y queda disponible para las próximas evaluaciones.
+            </small>
+          </div>
+        )}
         <label className="opcion" style={{ maxWidth: 260 }}>
           <input
             type="checkbox"

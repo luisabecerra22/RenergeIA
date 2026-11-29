@@ -3,6 +3,7 @@ import Topbar from "@/components/Topbar";
 import AdminNav from "@/components/AdminNav";
 import EditorEvaluacion from "@/components/EditorEvaluacion";
 import { getStore } from "@/lib/db";
+import { listarAreas } from "@/lib/areas";
 import { puedeVerArea, sesionActual } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function EditarEvaluacion({
   const store = await getStore();
   const [evaluacion, areas] = await Promise.all([
     store.getEvaluacion(id),
-    store.listAreas(),
+    listarAreas(store),
   ]);
   if (!evaluacion) notFound();
   if (!puedeVerArea(sesion, evaluacion.area)) notFound();

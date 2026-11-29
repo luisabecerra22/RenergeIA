@@ -2,18 +2,10 @@ import { NextResponse } from "next/server";
 import { getStore } from "@/lib/db";
 import { sesionActual } from "@/lib/auth";
 import type { Area } from "@/lib/types";
+import { listarAreas, slugificarArea } from "@/lib/areas";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-function slugificar(nombre: string): string {
-  return nombre
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
 
 /** Lista las áreas — cualquier usuario autenticado (necesario para filtros/etiquetas). */
 export async function GET() {
@@ -21,7 +13,7 @@ export async function GET() {
   if (!sesion) return NextResponse.json({ error: "No autorizado." }, { status: 401 });
 
   const store = await getStore();
-  const areas = await store.listAreas();
+  const areas = await listarAreas(store);
   return NextResponse.json({ areas });
 }
 
@@ -45,7 +37,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "El nombre es obligatorio." }, { status: 400 });
   }
 
-  const id = slugificar(nombre);
+  const id = slugificarArea(nombre);
   if (!id) {
     return NextResponse.json({ error: "Nombre de área inválido." }, { status: 400 });
   }
