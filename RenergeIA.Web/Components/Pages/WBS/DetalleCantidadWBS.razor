@@ -1,0 +1,163 @@
+@page "/proyectos/{ProyectoId:int}/wbs/cantidades/{ActividadId:int}"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject RenergeIADbContext Db
+@inject CantidadesCronogramaService Cantidades
+
+<PageTitle>Detalle de cantidad — RenergeIA</PageTitle>
+
+@if (!_cargado)
+{
+    <p>Cargando...</p>
+}
+else if (_detalle is null)
+{
+    <div class="alert alert-warning">La actividad no está en el cronograma vigente (o no es una actividad hoja).</div>
+    <a href="/proyectos/@ProyectoId/wbs/cantidades" class="btn btn-sm btn-outline-secondary">&larr; Cantidades</a>
+}
+else
+{
+    var a = _detalle.Actividad;
+    var unidad = a.Unidad ?? "";
+    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+        <a href="/proyectos/@ProyectoId/wbs/cantidades" class="btn btn-sm btn-outline-secondary">&larr; Cantidades</a>
+        <h1 class="h4 mb-0" style="color:#183963">@a.Codigo @a.Nombre</h1>
+    </div>
+    <p class="text-muted small mb-3">@a.Ruta · @a.Planta</p>
+
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body py-2">
+                <div class="small text-muted fw-semibold text-uppercase">Cantidad total</div>
+                <div class="fs-3 fw-bold" style="color:#183963">@(a.CantidadTotal > 0 ? $"{Num(a.CantidadTotal)} {unidad}" : "Sin definir")</div>
+                <div class="small text-muted">Fuente: @(_detalle.Resumen.Fuente ?? "—")</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body py-2">
+                <div class="small text-muted fw-semibold text-uppercase">Ejecutado</div>
+                <div class="fs-3 fw-bold" style="color:#183963">@Num(a.Ejecutado) @unidad</div>
+                <div class="small text-muted">Acumulado reportado en cantidades</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body py-2">
+                <div class="small text-muted fw-semibold text-uppercase">Falta</div>
+                <div class="fs-3 fw-bold" style="color:#B45309">@(a.CantidadTotal > 0 ? $"{Num(Math.Max(0, a.CantidadTotal - a.Ejecutado))} {unidad}" : "—")</div>
+                <div class="small text-muted">Total − ejecutado</div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card shadow-sm h-100"><div class="card-body py-2">
+                <div class="small text-muted fw-semibold text-uppercase">Avance por cantidad</div>
+                @if (_detalle.Resumen.AvanceCantidad is decimal av)
+                {
+                    <div class="fs-3 fw-bold" style="color:#183963">@av.ToString("0.#")%</div>
+                    <div class="progress" style="height:7px"><div class="progress-bar" style="width:@av.ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#6ABF4B"></div></div>
+                }
+                else
+                {
+                    <div class="fs-5 fw-bold text-muted">Pendiente</div>
+                    <div class="small text-muted">Falta la cantidad total</div>
+                }
+            </div></div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6" style="color:#183963">Reportes de avance en cantidad</h2>
+                    @if (_detalle.Reportes.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">Aún no hay reportes en cantidad para esta actividad. Llegan por WhatsApp (Helvis) o desde el Informe diario.</p>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0" style="font-size:0.85rem">
+                                <thead style="background:#183963;color:#fff">
+                                    <tr><th class="ps-2">Fecha</th><th>Origen</th><th>Reportó</th><th class="text-end">Del día</th><th class="text-end">Acumulado</th><th class="text-end pe-2">%</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var r in _detalle.Reportes)
+                                    {
+                                        <tr>
+                                            <td class="ps-2 text-nowrap"><a href="/proyectos/@ProyectoId/informes/@r.InformeId">@r.Fecha.ToString("dd/MM/yyyy")</a></td>
+                                            <td><span class="badge" style="@(r.Origen == "WhatsApp" ? "background:#E7F5E1;color:#2F6B1E" : "background:#EEF2F7;color:#183963")">@r.Origen</span></td>
+                                            <td>@r.Quien</td>
+                                            <td class="text-end text-nowrap">@Num(r.Dia) @unidad</td>
+                                            <td class="text-end text-nowrap fw-semibold">@Num(r.Acumulado) @unidad</td>
+                                            <td class="text-end pe-2 fw-semibold" style="color:#183963">@(r.Porcentaje is decimal p ? $"{p:0.#}%" : "—")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">El % de cada fila se calcula con la cantidad total actual. Un reporte por WhatsApp solo cuenta después de que la persona confirma el resumen.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <h2 class="h6" style="color:#183963">Historial de la cantidad total</h2>
+                    @if (_detalle.Historial.Count == 0)
+                    {
+                        <p class="small text-muted">Sin cambios registrados todavía.</p>
+                    }
+                    else
+                    {
+                        <ol class="list-unstyled mb-3">
+                            @foreach (var c in _detalle.Historial)
+                            {
+                                <li class="d-flex gap-2 mb-3">
+                                    <span class="flex-shrink-0 rounded-circle mt-1" style="width:11px;height:11px;background:@(c.Origen == "Excel" ? "#6ABF4B" : "#183963")"></span>
+                                    <div class="small">
+                                        <div class="fw-semibold">@c.FechaCreacion.AddHours(-5).ToString("dd/MM/yyyy HH:mm") · @(c.Origen == "Excel" ? $"Carga del Excel «{c.Archivo}»" : "Edición manual")</div>
+                                        <div>
+                                            Total: @(c.CantidadAnterior is decimal ca ? $"{Num(ca)} {c.UnidadAnterior}" : "sin cantidad")
+                                            → <strong>@(c.CantidadNueva is decimal cn ? $"{Num(cn)} {c.UnidadNueva}" : "sin cantidad")</strong>
+                                            (@c.Fuente@(c.Regla is null ? "" : $", regla {CantidadesCronogramaService.Reglas.Nombre(c.Regla)}"))
+                                        </div>
+                                        @if (c.AvanceAnterior != c.AvanceNuevo) { <div>Avance: @(c.AvanceAnterior?.ToString("0.#"))% → @(c.AvanceNuevo?.ToString("0.#"))%</div> }
+                                        @if (!string.IsNullOrEmpty(c.Motivo)) { <div>Motivo: @c.Motivo</div> }
+                                        @if (!string.IsNullOrEmpty(c.FilasExcel)) { <div class="text-muted">Filas: @c.FilasExcel</div> }
+                                        <div class="text-muted">Por: @c.Usuario</div>
+                                    </div>
+                                </li>
+                            }
+                        </ol>
+                    }
+                    <div class="border-top pt-2">
+                        <h3 class="h6" style="color:#183963;font-size:0.9rem">Reglas</h3>
+                        <ul class="small text-muted ps-3 mb-0">
+                            <li>Si un reporte deja el acumulado por encima del total, Helvis lo rechaza y pide revisar el dato.</li>
+                            <li>Al cambiar el total se conserva lo ejecutado y el % se recalcula.</li>
+                            <li>Sin cantidad total, la cantidad del día se guarda igual y el % queda pendiente, nunca en cero.</li>
+                            <li>Cambiar un total ya definido exige un motivo (edición manual) o queda registrado con el archivo (carga del Excel).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int ProyectoId { get; set; }
+    [Parameter] public int ActividadId { get; set; }
+
+    private CantidadesCronogramaService.Detalle? _detalle;
+    private bool _cargado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _detalle = await Cantidades.DetalleAsync(ProyectoId, ActividadId);
+        _cargado = true;
+    }
+
+    private static string Num(decimal v) => v.ToString("#,##0.##", System.Globalization.CultureInfo.GetCultureInfo("es-CO"));
+}

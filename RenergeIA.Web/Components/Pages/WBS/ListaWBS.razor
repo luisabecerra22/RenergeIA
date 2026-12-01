@@ -7,6 +7,7 @@
 @inject AuthenticationStateProvider AuthState
 @inject IHttpClientFactory HttpFactory
 @inject IConfiguration Config
+@inject CantidadesCronogramaService Cantidades
 
 <PageTitle>Cronograma de Actividades — RenergeIA</PageTitle>
 
@@ -19,6 +20,10 @@ else
     <div class="d-flex align-items-center gap-2 mb-1">
         <a href="/proyectos/@ProyectoId" class="btn btn-sm btn-outline-secondary">&larr; Volver</a>
         <h1 class="h3 mb-0">Cronograma de Actividades — @_proyecto.Nombre</h1>
+        <a href="/proyectos/@ProyectoId/wbs/cantidades" class="btn btn-sm ms-auto" style="background:#183963;color:#fff;border:none"
+           title="Cantidad total de cada actividad: con ella Helvis pasa a % lo que se reporta por WhatsApp">
+            <i class="bi bi-rulers me-1"></i>Cantidades
+        </a>
     </div>
     <p class="text-muted small mb-3">Estructura de desglose de trabajo del proyecto.</p>
 
@@ -1291,6 +1296,8 @@ else
             if (_mppReprogramacion is { Count: > 0 })
             {
                 await CrearActividadesDesdeMppAsync(_mppReprogramacion, nuevaVersion.Id);
+                // Las cantidades (total, unidad y lo ejecutado) pasan a la nueva versión por código WBS
+                await Cantidades.CopiarCantidadesAsync(ProyectoId, _versionVigente.Id, nuevaVersion.Id);
                 _mppReprogramacion = null;
                 _mppNombreArchivo = null;
 

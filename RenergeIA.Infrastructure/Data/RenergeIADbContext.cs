@@ -54,6 +54,8 @@ public class RenergeIADbContext : IdentityDbContext<ApplicationUser>, IDataProte
     public DbSet<ItemFacturacion> ItemsFacturacion => Set<ItemFacturacion>();
     public DbSet<CorteFacturacion> CortesFacturacion => Set<CorteFacturacion>();
     public DbSet<DetalleCorteFacturacion> DetallesCorteFacturacion => Set<DetalleCorteFacturacion>();
+    public DbSet<EquivalenciaCantidad> EquivalenciasCantidad => Set<EquivalenciaCantidad>();
+    public DbSet<CambioCantidadActividad> CambiosCantidadActividad => Set<CambioCantidadActividad>();
     public DbSet<ActaReunion> ActasReunion => Set<ActaReunion>();
     public DbSet<CompromisoReunion> CompromisosReunion => Set<CompromisoReunion>();
     public DbSet<ActualizacionCompromisoReunion> ActualizacionesCompromisoReunion => Set<ActualizacionCompromisoReunion>();
@@ -471,6 +473,39 @@ public class RenergeIADbContext : IdentityDbContext<ApplicationUser>, IDataProte
             e.HasIndex(x => new { x.CorteFacturacionId, x.ItemFacturacionId }).IsUnique();
             e.HasOne(x => x.Corte).WithMany(c => c.Detalles).HasForeignKey(x => x.CorteFacturacionId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemFacturacionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ===== Cantidades del cronograma (control de cantidades) =====
+        modelBuilder.Entity<EquivalenciaCantidad>(e =>
+        {
+            e.ToTable("EquivalenciasCantidad");
+            e.Property(x => x.ClaveFila).HasMaxLength(600);
+            e.Property(x => x.CodigoWBS).HasMaxLength(50);
+            e.Property(x => x.AsignadoPor).HasMaxLength(200);
+            e.HasIndex(x => new { x.ProyectoId, x.ClaveFila }).IsUnique();
+            e.HasOne(x => x.Proyecto).WithMany().HasForeignKey(x => x.ProyectoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CambioCantidadActividad>(e =>
+        {
+            e.ToTable("CambiosCantidadActividad");
+            e.Property(x => x.CodigoWBS).HasMaxLength(50);
+            e.Property(x => x.CantidadAnterior).HasColumnType("decimal(18,4)");
+            e.Property(x => x.CantidadNueva).HasColumnType("decimal(18,4)");
+            e.Property(x => x.AvanceAnterior).HasColumnType("decimal(9,4)");
+            e.Property(x => x.AvanceNuevo).HasColumnType("decimal(9,4)");
+            e.Property(x => x.UnidadAnterior).HasMaxLength(30);
+            e.Property(x => x.UnidadNueva).HasMaxLength(30);
+            e.Property(x => x.Fuente).HasMaxLength(30);
+            e.Property(x => x.Origen).HasMaxLength(20);
+            e.Property(x => x.Regla).HasMaxLength(20);
+            e.Property(x => x.Archivo).HasMaxLength(260);
+            e.Property(x => x.FilasExcel).HasMaxLength(2000);
+            e.Property(x => x.RevisionIngenieria).HasMaxLength(60);
+            e.Property(x => x.RevisionConstruccion).HasMaxLength(60);
+            e.Property(x => x.Motivo).HasMaxLength(1000);
+            e.Property(x => x.Usuario).HasMaxLength(200);
+            e.HasIndex(x => new { x.ProyectoId, x.CodigoWBS });
+            e.HasOne(x => x.Proyecto).WithMany().HasForeignKey(x => x.ProyectoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ===== Permisos por usuario =====

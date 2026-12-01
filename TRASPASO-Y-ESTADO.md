@@ -39,7 +39,7 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 
 | Plataforma | Revisión en producción | Último cambio |
 |---|---|---|
-| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00217` | C3 · Avance de facturación (2026-11-14) |
+| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00219` | Cantidades del cronograma (2026-12-01) |
 | Evaluaciones HSE — `evaluacion-hse` | `evaluacion-hse-00062` | Área **Calidad** y opción **"Otra…"** con texto libre en el editor (2026-11-29) |
 
 ### RenergeIA (.NET) — lo construido entre octubre y noviembre de 2026
@@ -48,6 +48,7 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 - **Centro de control**: inicio y dashboard del proyecto comparten `PortafolioService` (avance, brecha, índice de cumplimiento, sobrecosto, bloqueos, estado con umbrales propuestos) (guía §39).
 - **Usuarios y permisos** (`/configuracion/usuarios`): niveles Ver/Editar/Aprobar por proyecto y módulo, perfiles, bitácora; una ruta nueva no mapeada exige Administrador (guía §40).
 - **Respaldos de la BD**: copias automáticas de Cloud SQL + exportación diaria a `gs://renergeia-app-respaldos-db` (guía §41 y `directives/respaldos_base_datos.md`).
+- **Cantidades del cronograma** (`/proyectos/{id}/wbs/cantidades`, 2026-12-01, en producción): carga del Excel de control de cantidades con vista previa, regla de qué cantidad manda (Construcción → Ingeniería → Propuesta), memoria de asignaciones por código WBS e historial; con el total, Helvis convierte los reportes en cantidad a % (guía §36).
 - **C3 · Avance de facturación** en Costos: contratos, ítems ligados al cronograma, cierres mensuales con acta provisional, facturas e ingresos al Consolidado (guía §42).
 - **Documentación**: manual de usuario (20 capítulos), manual general e instructivo de Helvis en PDF y en la plantilla oficial Word (guía §43).
 - Módulos anteriores (Proyectos, Cronograma, Informe Diario, Documentos, Costos con Seguimiento de pagos, Histogramas, Clima, HSEQ, Dashboard/Curva S): detalle en la guía §1–§36 y en `docs/manual/`.
@@ -114,7 +115,7 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 ### Helvis / Meta (destraba la Etapa 4: mensajes que Helvis inicia por horario)
 - [ ] Método de pago en el Administrador de WhatsApp; aprobación del nombre visible "Renergeia Group"; verificación de la empresa.
 - [ ] Plantillas aprobadas (recordatorio de reporte, aviso a aprobadores, aviso de bloqueo, número desconocido). Hasta entonces los avisos que inicia Helvis pueden fallar (131037 / fuera de 24 h).
-- [ ] Decisiones J (menú de lista) y K (vigencia 12 h) de la usuaria; probar el flujo de número desconocido con el número real; cargar teléfonos del equipo y cantidades/unidades del cronograma.
+- [ ] Decisiones J (menú de lista) y K (vigencia 12 h) de la usuaria; probar el flujo de número desconocido con el número real; cargar teléfonos del equipo y las cantidades del cronograma con **Cantidades → Importar control de cantidades** (antes, Juan y Yesid confirman la regla de qué cantidad manda, con qué material se mide cada actividad que agrupa varios y el uso de la hoja "Ejecución"; el cronograma de Villanueva no separa plantas).
 
 ### Decisiones por confirmar con la usuaria / gerencia
 - [ ] Umbrales de estado del Centro de control (hoy propuestos).

@@ -144,6 +144,21 @@
    - **Sin archivo:** se copian todas las actividades de la versión vigente (fechas, disciplinas, avances, activas e inactivas) para que las ajustes.
 5. Pulsa **Crear reprogramación**. La nueva versión, "Actividades Reprogramación N", queda vigente y seleccionada.
 
+### Cargar las cantidades del cronograma (control de cantidades)
+La **cantidad total** de una actividad (por ejemplo, 306 pilotes) permite que lo que se reporta en cantidades, por WhatsApp con Helvis o en el Informe diario, se convierta en porcentaje de avance.
+1. En el encabezado del cronograma pulsa **Cantidades**. Verás cuántas actividades tienen cantidad, cuántas no, cuántas están en revisión y la última carga; puedes filtrar por planta y por estado.
+2. Pulsa **Importar control de cantidades** y elige el Excel (columnas Planta, Concepto, Descripción, Propuestas, Ingeniería, Construcción, Unidad, Revisión Ing y Revisión Cons).
+3. Elige **qué cantidad se usa como total**: *Construcción → Ingeniería → Propuesta* (usa la de construcción si ya existe), *Solo Ingeniería* o *Solo Construcción*.
+4. Revisa la tabla **Filas del Excel**: cada fila trae la actividad que la app propone y el motivo. Usa el filtro **Sin actividad** para ver las que faltan.
+   - Para asignar, escribe el código o el nombre de la actividad y elígela de la lista.
+   - Si la fila es un material que no mide avance (por ejemplo, el tubo del cerramiento cuando el avance se mide con la malla), pulsa **No mide**.
+   - Las filas **VL** (total de las cuatro plantas) se omiten solas para no sumar dos veces.
+5. Revisa **Así quedan las actividades**: total actual → total nuevo, avance recalculado y resultado (*Nueva*, *Cambia*, *Sin cambio*, *Sin cantidad* o *Revisar*). Varias filas en una misma actividad se suman si tienen la misma unidad.
+6. Pulsa **Guardar**. Las asignaciones (y las filas marcadas *No mide*) quedan recordadas: en la próxima carga del Excel ya vienen elegidas.
+7. Para corregir una sola actividad, pulsa **✎** en la lista. Si ya tenía total, escribe el motivo. **Detalle** muestra los reportes en cantidad y el historial de cambios del total.
+
+> Al cambiar el total se **conserva lo ejecutado** y el porcentaje se recalcula. No se puede cambiar la unidad de una actividad que ya tiene cantidades reportadas.
+
 ### Consultar versiones y activar una histórica como vigente
 1. En **Cronograma:** abre la lista y elige la versión (la vigente tiene ★). Junto a la lista se ve **● Vigente** u **○ Histórica** y el motivo de la reprogramación.
 2. Para volver a usar una versión histórica, pulsa **★ Activar como vigente**.
@@ -194,6 +209,9 @@ La Curva S (avance real frente al planificado) no está en esta pantalla. Está 
 | **Reiniciar plantilla** ofrece "Crear nueva versión con plantilla EPC" en vez de borrar | La versión tiene avances del Informe Diario y la app protege ese historial. | Es el comportamiento correcto: crea la versión nueva. La anterior queda Histórica y se puede reactivar. |
 | "No se pudo reiniciar: …" o "No se pudo crear la versión: …" | Error al borrar o crear (por ejemplo, datos enlazados). | Recarga la página y revisa en qué versión quedaste. Si persiste, informa al administrador con el mensaje. |
 | "Error al cargar la plantilla EPC: …" | No se encontró la plantilla estándar en la app. | Informa al administrador. Mientras tanto, importa un .mpp. |
+| En la importación de cantidades una fila dice "N filas distintas coinciden con …: elige cuál mide su avance" | Varias filas de materiales distintos (concreto, acero, solado) coinciden con la misma actividad y la app no adivina cuál mide el avance. | Asigna la actividad solo a la fila que mide el avance y marca las demás con **No mide**. |
+| Una actividad sale "Revisar: las filas tienen unidades distintas" | Se le asignaron filas en unidades diferentes (por ejemplo, m y m3); una actividad se mide en una sola unidad. | Deja asignadas solo las filas de una unidad. |
+| Helvis responde que la actividad "aún no tiene cantidad total" | La actividad no tiene total cargado. | Cárgalo en **Cantidades** (importando el Excel o con **✎**). Lo reportado se conserva y el % se calcula al guardar el total. |
 | Al guardar una restricción aparece "El número es obligatorio" o "La descripción es obligatoria" | Faltan campos obligatorios. | Completa **Número** y **Descripción**. |
 
 ---
@@ -205,6 +223,7 @@ La Curva S (avance real frente al planificado) no está en esta pantalla. Está 
 - **Dashboard (cap. 14) y Centro de Control (cap. 1):** la Curva S, el SPI y las actividades atrasadas usan la versión vigente y los avances reportados.
 - **Costos (cap. 5):** las partidas de costos pueden estar enlazadas a actividades WBS. Al reiniciar una versión sin avances se desenlazan antes de borrar.
 - **Clima (cap. 13):** complementa las restricciones de tipo meteorológico.
+- **Helvis (cap. 19):** usa la **cantidad total** de cada actividad para convertir "hoy hincamos 20 pilotes" en porcentaje; sin total, guarda la cantidad y deja el % pendiente.
 
 ---
 

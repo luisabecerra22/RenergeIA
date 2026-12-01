@@ -1,0 +1,289 @@
+@page "/proyectos/{ProyectoId:int}/wbs/cantidades"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject RenergeIADbContext Db
+@inject CantidadesCronogramaService Cantidades
+@inject RenergeIA.Web.Services.Acceso.PermisosService Permisos
+@inject AuthenticationStateProvider AuthState
+
+<PageTitle>Cantidades del cronograma — RenergeIA</PageTitle>
+
+@if (_proyecto is null || _resumen is null)
+{
+    <p>Cargando...</p>
+}
+else
+{
+    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+        <a href="/proyectos/@ProyectoId/wbs" class="btn btn-sm btn-outline-secondary">&larr; Cronograma</a>
+        <h1 class="h3 mb-0">Cantidades — @_proyecto.Nombre</h1>
+        @if (_puedeEditar)
+        {
+            <a href="/proyectos/@ProyectoId/wbs/cantidades/importar" class="btn btn-sm ms-auto" style="background:#6ABF4B;color:#fff;border:none">
+                <i class="bi bi-file-earmark-excel me-1"></i>Importar control de cantidades
+            </a>
+        }
+    </div>
+    <p class="text-muted small mb-3">
+        Cantidad total de cada actividad del cronograma vigente. Con ella, lo que se reporta en cantidades
+        (por WhatsApp con Helvis o en el Informe diario) se convierte en porcentaje de avance.
+    </p>
+
+    @if (_resumen.Filas.Count == 0)
+    {
+        <div class="alert alert-secondary">El proyecto aún no tiene cronograma vigente. Cárgalo primero en el Cronograma de Actividades.</div>
+    }
+    else
+    {
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100"><div class="card-body py-2">
+                    <div class="small text-muted fw-semibold text-uppercase">Con cantidad total</div>
+                    <div class="fs-3 fw-bold" style="color:#183963">@ConCantidad <span class="fs-6 text-muted fw-normal">de @_resumen.Filas.Count</span></div>
+                    <div class="progress" style="height:6px"><div class="progress-bar" style="width:@Pct(ConCantidad, _resumen.Filas.Count)%;background:#6ABF4B"></div></div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100"><div class="card-body py-2">
+                    <div class="small text-muted fw-semibold text-uppercase">Sin cantidad</div>
+                    <div class="fs-3 fw-bold" style="color:#B45309">@(_resumen.Filas.Count - ConCantidad)</div>
+                    <div class="small text-muted">Se reportan solo en %</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100"><div class="card-body py-2">
+                    <div class="small text-muted fw-semibold text-uppercase">En revisión</div>
+                    <div class="fs-3 fw-bold" style="color:#183963">@_resumen.Filas.Count(f => f.EnRevision)</div>
+                    <div class="small text-muted">Ingeniería o construcción pendiente</div>
+                </div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+                <div class="card shadow-sm h-100"><div class="card-body py-2">
+                    <div class="small text-muted fw-semibold text-uppercase">Última carga</div>
+                    @if (_resumen.UltimaCarga is DateTime uc)
+                    {
+                        <div class="fs-5 fw-bold" style="color:#183963">@uc.AddHours(-5).ToString("dd/MM/yyyy HH:mm")</div>
+                        <div class="small text-muted text-truncate" title="@_resumen.ArchivoUltimaCarga">@_resumen.UsuarioUltimaCarga</div>
+                    }
+                    else
+                    {
+                        <div class="fs-5 fw-bold text-muted">Sin cargas</div>
+                        <div class="small text-muted">Importa el Excel de control</div>
+                    }
+                </div></div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <span class="small text-muted fw-semibold">Planta:</span>
+            @foreach (var p in Plantas)
+            {
+                <button class="btn btn-sm rounded-pill @(p == _planta ? "btn-primary" : "btn-outline-secondary")"
+                        style="@(p == _planta ? "background:#183963;border-color:#183963" : "")"
+                        @onclick="() => _planta = p">@p</button>
+            }
+            <span class="small text-muted fw-semibold ms-3">Estado:</span>
+            @foreach (var e in new[] { "Todas", "Con cantidad", "Sin cantidad", "En revisión" })
+            {
+                <button class="btn btn-sm rounded-pill @(e == _estado ? "btn-primary" : "btn-outline-secondary")"
+                        style="@(e == _estado ? "background:#183963;border-color:#183963" : "")"
+                        @onclick="() => _estado = e">@e</button>
+            }
+            <input class="form-control form-control-sm ms-auto" style="max-width:260px" placeholder="Buscar código o actividad"
+                   @bind="_buscar" @bind:event="oninput" />
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0" style="font-size:0.86rem">
+                    <thead style="background:#183963;color:#fff">
+                        <tr>
+                            <th class="ps-3">Código</th>
+                            <th>Actividad</th>
+                            <th>Planta</th>
+                            <th class="text-end">Cantidad total</th>
+                            <th>Fuente</th>
+                            <th>Revisión</th>
+                            <th class="text-end">Ejecutado</th>
+                            <th style="min-width:150px">Avance por cantidad</th>
+                            <th class="text-end pe-3"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in Filtradas)
+                        {
+                            var a = f.Actividad;
+                            <tr>
+                                <td class="ps-3 text-nowrap">@a.Codigo</td>
+                                <td title="@a.Ruta">@a.Nombre</td>
+                                <td class="text-nowrap">@a.Planta</td>
+                                @if (a.CantidadTotal > 0)
+                                {
+                                    <td class="text-end text-nowrap fw-semibold">@Num(a.CantidadTotal) @a.Unidad</td>
+                                    <td class="text-nowrap">@(f.Fuente ?? "—")</td>
+                                }
+                                else
+                                {
+                                    <td colspan="2"><span class="badge" style="background:#FEF3C7;color:#92400E">Falta la cantidad total</span></td>
+                                }
+                                <td class="text-nowrap small">
+                                    @if (f.RevisionIngenieria is not null) { <div>Ing: @f.RevisionIngenieria</div> }
+                                    @if (f.RevisionConstruccion is not null) { <div>Cons: @f.RevisionConstruccion</div> }
+                                    @if (f.RevisionIngenieria is null && f.RevisionConstruccion is null) { <span class="text-muted">—</span> }
+                                </td>
+                                <td class="text-end text-nowrap">@(a.Ejecutado > 0 ? $"{Num(a.Ejecutado)} {a.Unidad}" : "—")</td>
+                                <td>
+                                    @if (f.AvanceCantidad is decimal av)
+                                    {
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1" style="height:7px"><div class="progress-bar" style="width:@av.ToString(System.Globalization.CultureInfo.InvariantCulture)%;background:#6ABF4B"></div></div>
+                                            <span class="small fw-semibold" style="color:#183963">@av.ToString("0.#")%</span>
+                                        </div>
+                                    }
+                                    else if (a.Ejecutado > 0)
+                                    {
+                                        <span class="small text-muted">% pendiente del total</span>
+                                    }
+                                    else { <span class="text-muted">—</span> }
+                                </td>
+                                <td class="text-end pe-3 text-nowrap">
+                                    @if (_puedeEditar)
+                                    {
+                                        <button class="btn btn-sm btn-outline-secondary py-0" title="Editar cantidad total" @onclick="() => AbrirEditar(a)">✎</button>
+                                    }
+                                    <a class="btn btn-sm btn-link py-0" href="/proyectos/@ProyectoId/wbs/cantidades/@a.Id">Detalle</a>
+                                </td>
+                            </tr>
+                        }
+                        @if (!Filtradas.Any())
+                        {
+                            <tr><td colspan="9" class="text-center text-muted py-4">Ninguna actividad con estos filtros.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="small text-muted mt-2">
+            Solo se listan las actividades hoja (las que no tienen subactividades): las de resumen promedian el avance de sus hijas.
+            Sin cantidad total, una actividad se puede reportar igual: en % o en cantidad, y en ese caso el % queda pendiente hasta cargar el total.
+        </p>
+    }
+}
+
+@if (_editando is not null)
+{
+    <div class="modal show d-block" tabindex="-1" style="background:rgba(0,0,0,0.5)">
+        <div class="modal-dialog modal-dialog-centered" style="max-width:520px">
+            <div class="modal-content">
+                <div class="modal-header py-2">
+                    <h5 class="modal-title" style="color:#183963">Cantidad total</h5>
+                    <button type="button" class="btn-close" @onclick="() => _editando = null"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small mb-3"><strong>@_editando.Codigo</strong> @_editando.Nombre</p>
+                    <div class="row g-2">
+                        <div class="col-7">
+                            <label class="form-label small mb-1">Cantidad total</label>
+                            <input type="number" step="any" min="0" class="form-control form-control-sm" @bind="_cantidad" />
+                        </div>
+                        <div class="col-5">
+                            <label class="form-label small mb-1">Unidad</label>
+                            <input class="form-control form-control-sm" list="unidades-cant" @bind="_unidad" placeholder="und, m, m3…" />
+                            <datalist id="unidades-cant"><option value="und" /><option value="m" /><option value="m2" /><option value="m3" /><option value="kg" /><option value="Ha" /><option value="juego" /><option value="gl" /></datalist>
+                        </div>
+                    </div>
+                    @if (_editando.CantidadTotal > 0)
+                    {
+                        <label class="form-label small mb-1 mt-3">Motivo del cambio (obligatorio)</label>
+                        <textarea class="form-control form-control-sm" rows="2" @bind="_motivo" placeholder="Ej.: construcción definió la cantidad en obra"></textarea>
+                    }
+                    @if (_editando.Ejecutado > 0)
+                    {
+                        <div class="small text-muted mt-2">
+                            Ya hay @Num(_editando.Ejecutado) @_editando.Unidad ejecutadas; el avance se recalcula con el nuevo total.
+                        </div>
+                    }
+                    @if (_error is not null) { <div class="alert alert-danger py-1 px-2 small mt-2 mb-0">@_error</div> }
+                </div>
+                <div class="modal-footer py-2">
+                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => _editando = null">Cancelar</button>
+                    <button class="btn btn-sm" style="background:#183963;color:#fff" @onclick="GuardarAsync" disabled="@_guardando">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int ProyectoId { get; set; }
+
+    private Proyecto? _proyecto;
+    private CantidadesCronogramaService.Resumen? _resumen;
+    private bool _puedeEditar;
+    private string _planta = "Todas", _estado = "Todas", _buscar = "";
+
+    private CantidadesCronogramaService.ActividadOpcion? _editando;
+    private decimal? _cantidad;
+    private string? _unidad, _motivo, _error;
+    private bool _guardando;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _proyecto = await Db.Proyectos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == ProyectoId);
+        var acceso = await Permisos.ActualAsync();
+        _puedeEditar = acceso.Puede(ProyectoId, ModulosAcceso.Cronograma, NivelAcceso.Editar);
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync() => _resumen = await Cantidades.ResumenAsync(ProyectoId);
+
+    private int ConCantidad => _resumen?.Filas.Count(f => f.Actividad.CantidadTotal > 0) ?? 0;
+
+    private IEnumerable<string> Plantas =>
+        new[] { "Todas" }.Concat((_resumen?.Filas ?? []).Select(f => f.Actividad.Planta).Distinct()
+            .OrderBy(p => p == "General" ? "zzz" : p));
+
+    private IEnumerable<CantidadesCronogramaService.FilaResumen> Filtradas =>
+        (_resumen?.Filas ?? []).Where(f =>
+            (_planta == "Todas" || f.Actividad.Planta == _planta)
+            && (_estado switch
+            {
+                "Con cantidad" => f.Actividad.CantidadTotal > 0,
+                "Sin cantidad" => f.Actividad.CantidadTotal <= 0,
+                "En revisión" => f.EnRevision,
+                _ => true
+            })
+            && (string.IsNullOrWhiteSpace(_buscar)
+                || f.Actividad.Codigo.Contains(_buscar.Trim(), StringComparison.OrdinalIgnoreCase)
+                || f.Actividad.Ruta.Contains(_buscar.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    private void AbrirEditar(CantidadesCronogramaService.ActividadOpcion a)
+    {
+        _editando = a;
+        _cantidad = a.CantidadTotal > 0 ? a.CantidadTotal : null;
+        _unidad = a.Unidad;
+        _motivo = null;
+        _error = null;
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_editando is null) return;
+        _guardando = true;
+        try
+        {
+            var usuario = (await AuthState.GetAuthenticationStateAsync()).User.Identity?.Name ?? "Sistema";
+            _error = await Cantidades.GuardarManualAsync(ProyectoId, _editando.Id, _cantidad, _unidad, _motivo, usuario);
+            if (_error is null)
+            {
+                _editando = null;
+                await CargarAsync();
+            }
+        }
+        catch (Exception ex) { _error = $"No se pudo guardar: {ex.Message}"; }
+        finally { _guardando = false; }
+    }
+
+    private static int Pct(int a, int b) => b == 0 ? 0 : (int)Math.Round(a * 100.0 / b);
+    private static string Num(decimal v) => v.ToString("#,##0.##", System.Globalization.CultureInfo.GetCultureInfo("es-CO"));
+}

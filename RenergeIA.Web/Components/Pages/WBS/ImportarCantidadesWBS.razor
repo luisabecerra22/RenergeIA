@@ -1,0 +1,398 @@
+@page "/proyectos/{ProyectoId:int}/wbs/cantidades/importar"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject RenergeIADbContext Db
+@inject CantidadesCronogramaService Cantidades
+@inject RenergeIA.Web.Services.Acceso.PermisosService Permisos
+@inject AuthenticationStateProvider AuthState
+@inject NavigationManager Navigation
+@using static RenergeIA.Web.Services.CantidadesCronogramaService
+
+<PageTitle>Importar control de cantidades — RenergeIA</PageTitle>
+
+@if (_proyecto is null)
+{
+    <p>Cargando...</p>
+}
+else if (!_puedeEditar)
+{
+    <div class="alert alert-warning">No tienes permiso de edición en el Cronograma de este proyecto.</div>
+}
+else
+{
+    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+        <a href="/proyectos/@ProyectoId/wbs/cantidades" class="btn btn-sm btn-outline-secondary">&larr; Cantidades</a>
+        <h1 class="h3 mb-0">Importar control de cantidades — @_proyecto.Nombre</h1>
+    </div>
+    <p class="text-muted small mb-3">
+        Carga el Excel de control de cantidades (columnas Planta, Concepto, Descripción, Propuestas, Ingeniería, Construcción, Unidad).
+        Antes de guardar ves qué actividad recibe cada fila y qué total queda. Nada cambia hasta pulsar <strong>Guardar</strong>.
+    </p>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-body py-3 d-flex align-items-center gap-3 flex-wrap">
+            <label class="btn btn-sm mb-0" style="cursor:pointer;background:#183963;color:#fff">
+                <i class="bi bi-upload me-1"></i>@(_vista is null ? "Elegir archivo Excel" : "Elegir otro archivo")
+                <InputFile OnChange="OnArchivo" accept=".xlsx,.xlsm" style="display:none" />
+            </label>
+            @if (_leyendo) { <span class="spinner-border spinner-border-sm"></span><span class="small">Leyendo…</span> }
+            @if (_vista is not null)
+            {
+                <span class="small"><i class="bi bi-file-earmark-excel text-success"></i> <strong>@_vista.Archivo</strong> · hoja «@_vista.Hoja» · @_vista.Filas.Count filas</span>
+            }
+        </div>
+    </div>
+
+    @if (_error is not null) { <div class="alert alert-danger">@_error</div> }
+    @if (_exito is not null)
+    {
+        <div class="alert alert-success d-flex align-items-center gap-2">
+            <span>@_exito</span>
+            <a class="btn btn-sm btn-success ms-auto" href="/proyectos/@ProyectoId/wbs/cantidades">Ver cantidades</a>
+        </div>
+    }
+
+    @if (_vista is not null)
+    {
+        @foreach (var adv in _vista.Advertencias) { <div class="alert alert-warning py-2 small">@adv</div> }
+        @if (!_vista.HayCronograma)
+        {
+            <div class="alert alert-warning">El proyecto no tiene cronograma vigente: no hay actividades a las cuales asignar cantidades.</div>
+        }
+
+        <!-- Resumen de lo leído -->
+        <div class="row g-2 mb-3">
+            @foreach (var (valor, texto, color) in ResumenLectura)
+            {
+                <div class="col-6 col-md-4 col-xl-2">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2 px-3">
+                        <div class="fs-4 fw-bold" style="color:@color">@valor</div>
+                        <div class="small text-muted">@texto</div>
+                    </div></div>
+                </div>
+            }
+        </div>
+
+        <!-- Regla -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body py-2 d-flex align-items-center gap-2 flex-wrap">
+                <span class="small fw-semibold">¿Qué cantidad se usa como total?</span>
+                @foreach (var r in new[] { Reglas.Cascada, Reglas.Ingenieria, Reglas.Construccion })
+                {
+                    <button class="btn btn-sm rounded-pill @(r == _regla ? "" : "btn-outline-secondary")"
+                            style="@(r == _regla ? "background:#183963;color:#fff" : "")"
+                            @onclick="() => CambiarRegla(r)">@Reglas.Nombre(r)</button>
+                }
+                <span class="small text-muted ms-2">
+                    @(_regla == Reglas.Cascada ? "Construcción si ya la definió; si no, Ingeniería; si no, la Propuesta." : "Las filas sin esa cantidad no cambian el total.")
+                </span>
+            </div>
+        </div>
+
+        <!-- Filas del Excel -->
+        <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+            <h2 class="h6 mb-0" style="color:#183963">1. Filas del Excel y actividad que reciben</h2>
+            @foreach (var (clave, texto) in FiltrosFila)
+            {
+                <button class="btn btn-sm rounded-pill @(clave == _filtro ? "" : "btn-outline-secondary")"
+                        style="@(clave == _filtro ? "background:#183963;color:#fff" : "")"
+                        @onclick="() => _filtro = clave">@texto (@ContarFiltro(clave))</button>
+            }
+            <input class="form-control form-control-sm ms-auto" style="max-width:240px" placeholder="Buscar en las filas" @bind="_buscar" @bind:event="oninput" />
+        </div>
+        <datalist id="actividades-cant">
+            @foreach (var a in _vista.Actividades) { <option value="@a.Etiqueta">@a.Ruta</option> }
+        </datalist>
+        <div class="card shadow-sm mb-4">
+            <div class="table-responsive" style="max-height:620px">
+                <table class="table table-sm align-middle mb-0" style="font-size:0.82rem">
+                    <thead style="background:#183963;color:#fff;position:sticky;top:0;z-index:1">
+                        <tr>
+                            <th class="ps-2">Fila</th>
+                            <th>Planta</th>
+                            <th>Concepto · Descripción</th>
+                            <th class="text-end">Propuesta</th>
+                            <th class="text-end">Ingeniería</th>
+                            <th class="text-end">Construcción</th>
+                            <th>Und</th>
+                            <th style="min-width:320px">Actividad del cronograma</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var f in FilasFiltradas)
+                        {
+                            var fila = f.Fila;
+                            var (res, estilo) = ResultadoFila(f);
+                            <tr>
+                                <td class="ps-2 text-muted">@fila.Fila</td>
+                                <td class="text-nowrap">@(fila.Planta == "" ? "(sin planta)" : fila.Planta)</td>
+                                <td style="max-width:300px">
+                                    <div class="fw-semibold">@fila.Concepto</div>
+                                    <div class="text-muted">@fila.Descripcion</div>
+                                </td>
+                                <td class="text-end text-nowrap @(Usada(fila, "Propuesta") ? "fw-bold" : "text-muted")">@Num(fila.Propuesta)</td>
+                                <td class="text-end text-nowrap @(Usada(fila, "Ingeniería") ? "fw-bold" : "text-muted")">@Num(fila.Ingenieria)</td>
+                                <td class="text-end text-nowrap @(Usada(fila, "Construcción") ? "fw-bold" : "text-muted")">@Num(fila.Construccion)</td>
+                                <td>@fila.Unidad</td>
+                                <td>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <input class="form-control form-control-sm" list="actividades-cant" placeholder="Escribe código o nombre…"
+                                               value="@EtiquetaDe(f.CodigoWBS)" @onchange="e => Asignar(f, e.Value?.ToString())"
+                                               disabled="@(f.Decision == Decision.NoMide)" />
+                                        @if (f.Decision == Decision.NoMide)
+                                        {
+                                            <button class="btn btn-sm btn-outline-secondary py-0 text-nowrap" title="Volver a asignar" @onclick="() => Reactivar(f)">Asignar</button>
+                                        }
+                                        else
+                                        {
+                                            <button class="btn btn-sm btn-outline-secondary py-0 text-nowrap" title="Esta fila no mide avance de ninguna actividad" @onclick="() => NoMide(f)">No mide</button>
+                                        }
+                                    </div>
+                                    <div class="small text-muted mt-1">@f.Motivo</div>
+                                </td>
+                                <td><span class="badge text-wrap text-start" style="@estilo;max-width:190px">@res</span></td>
+                            </tr>
+                        }
+                        @if (!FilasFiltradas.Any())
+                        {
+                            <tr><td colspan="9" class="text-center text-muted py-3">Ninguna fila con este filtro.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resultado por actividad -->
+        <h2 class="h6 mb-2" style="color:#183963">2. Así quedan las actividades</h2>
+        <div class="card shadow-sm mb-3">
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" style="font-size:0.84rem">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3">Actividad</th>
+                            <th class="text-end">Total actual</th>
+                            <th class="text-end">Total nuevo</th>
+                            <th>Fuente</th>
+                            <th class="text-end">Avance</th>
+                            <th>Resultado</th>
+                            <th>Nota</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in _resultados)
+                        {
+                            var a = r.Actividad;
+                            <tr>
+                                <td class="ps-3"><strong>@a.Codigo</strong> @a.Nombre</td>
+                                <td class="text-end text-nowrap">@(a.CantidadTotal > 0 ? $"{Num(a.CantidadTotal)} {a.Unidad}" : "—")</td>
+                                <td class="text-end text-nowrap fw-semibold">@(r.TotalNuevo is decimal t ? $"{Num(t)} {r.UnidadNueva}" : "—")</td>
+                                <td>@r.Fuente</td>
+                                <td class="text-end text-nowrap">
+                                    @if (r.AvanceNuevo is decimal av && av != a.AvanceReal) { <span>@a.AvanceReal.ToString("0.#")% → <strong>@av.ToString("0.#")%</strong></span> }
+                                    else { <span class="text-muted">@a.AvanceReal.ToString("0.#")%</span> }
+                                </td>
+                                <td><span class="badge" style="@EstiloEstado(r.Estado)">@TextoEstado(r)</span></td>
+                                <td class="small text-muted">@r.Mensaje</td>
+                            </tr>
+                        }
+                        @if (_resultados.Count == 0)
+                        {
+                            <tr><td colspan="7" class="text-center text-muted py-3">Ninguna fila tiene actividad asignada todavía.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-3 flex-wrap mb-5">
+            <button class="btn" style="background:#6ABF4B;color:#fff" @onclick="GuardarAsync"
+                    disabled="@(_guardando || !_vista.HayCronograma)">
+                @if (_guardando) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                Guardar @_resultados.Count(r => r.SeAplica) cambio(s) de cantidad
+            </button>
+            <span class="small text-muted">
+                También se recuerdan las asignaciones (y las filas marcadas «No mide») para la próxima carga.
+                Las filas pendientes no se guardan: puedes asignarlas después volviendo a cargar el archivo.
+            </span>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int ProyectoId { get; set; }
+
+    private Proyecto? _proyecto;
+    private bool _puedeEditar, _leyendo, _guardando;
+    private string? _error, _exito;
+    private VistaPrevia? _vista;
+    private string _regla = Reglas.Cascada;
+    private List<ResultadoActividad> _resultados = [];
+    private Dictionary<string, ResultadoActividad> _porCodigo = [];
+    private Dictionary<string, ActividadOpcion> _actPorCodigo = [];
+    private Dictionary<string, ActividadOpcion> _actPorEtiqueta = new(StringComparer.OrdinalIgnoreCase);
+    private string _filtro = "todas", _buscar = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _proyecto = await Db.Proyectos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == ProyectoId);
+        var acceso = await Permisos.ActualAsync();
+        _puedeEditar = acceso.Puede(ProyectoId, ModulosAcceso.Cronograma, NivelAcceso.Editar);
+    }
+
+    private async Task OnArchivo(InputFileChangeEventArgs e)
+    {
+        _error = null; _exito = null; _vista = null; _leyendo = true;
+        try
+        {
+            await using var s = e.File.OpenReadStream(20 * 1024 * 1024);
+            using var ms = new MemoryStream();
+            await s.CopyToAsync(ms);
+            ms.Position = 0;
+            var lectura = ControlCantidadesParser.Leer(ms);
+            if (lectura.Filas.Count == 0) { _error = string.Join(" ", lectura.Advertencias); return; }
+            _vista = await Cantidades.PrepararAsync(ProyectoId, lectura, e.File.Name);
+            _regla = _vista.ReglaSugerida;
+            _actPorCodigo = _vista.Actividades.ToDictionary(a => a.Codigo);
+            _actPorEtiqueta = _vista.Actividades.ToDictionary(a => a.Etiqueta, StringComparer.OrdinalIgnoreCase);
+            Recalcular();
+        }
+        catch (Exception ex) { _error = $"No se pudo leer el archivo: {ex.Message}"; }
+        finally { _leyendo = false; }
+    }
+
+    private void Recalcular()
+    {
+        if (_vista is null) return;
+        _resultados = CantidadesCronogramaService.Calcular(_vista, _regla);
+        _porCodigo = _resultados.ToDictionary(r => r.Actividad.Codigo);
+    }
+
+    private void CambiarRegla(string r) { _regla = r; Recalcular(); }
+
+    private void Asignar(FilaPrevia f, string? texto)
+    {
+        texto = texto?.Trim();
+        if (string.IsNullOrEmpty(texto))
+        {
+            f.CodigoWBS = null; f.Decision = Decision.Pendiente; f.Motivo = "Sin actividad asignada";
+        }
+        else
+        {
+            var porNombre = _vista!.Actividades.Where(a => a.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+            var act = _actPorEtiqueta.GetValueOrDefault(texto)
+                      ?? _actPorCodigo.GetValueOrDefault(texto.Split(' ')[0])
+                      ?? (porNombre.Count == 1 ? porNombre[0] : null);
+            if (act is null)
+            {
+                f.CodigoWBS = null; f.Decision = Decision.Pendiente;
+                f.Motivo = $"«{texto}» no es una actividad del cronograma vigente: elígela de la lista";
+            }
+            else
+            {
+                f.CodigoWBS = act.Codigo; f.Decision = Decision.Asignada;
+                f.Motivo = act.Codigo == f.CodigoSugerido ? f.Motivo : "Elegida a mano";
+            }
+        }
+        Recalcular();
+    }
+
+    private void NoMide(FilaPrevia f)
+    {
+        f.Decision = Decision.NoMide; f.CodigoWBS = null; f.Motivo = "Marcada a mano: no mide avance";
+        Recalcular();
+    }
+
+    private void Reactivar(FilaPrevia f)
+    {
+        f.Decision = Decision.Pendiente; f.Motivo = "Sin actividad asignada";
+        Recalcular();
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_vista is null) return;
+        _guardando = true; _error = null;
+        try
+        {
+            var usuario = (await AuthState.GetAuthenticationStateAsync()).User.Identity?.Name ?? "Sistema";
+            var (aplicadas, recordadas) = await Cantidades.AplicarAsync(ProyectoId, _vista, _regla, usuario);
+            _exito = $"Listo: {aplicadas} actividad(es) con cantidad total nueva o corregida y {recordadas} asignación(es) recordadas para la próxima carga.";
+            _vista = null;
+            _resultados = [];
+        }
+        catch (Exception ex) { _error = $"No se pudo guardar: {ex.InnerException?.Message ?? ex.Message}"; }
+        finally { _guardando = false; }
+    }
+
+    // ==================== Presentación ====================
+
+    private IEnumerable<(string, string, string)> ResumenLectura
+    {
+        get
+        {
+            var f = _vista!.Filas.Select(x => x.Fila).ToList();
+            yield return (f.Count.ToString(), "filas leídas del Excel", "#183963");
+            yield return (f.Count(x => x.TipoPlanta == ControlCantidadesParser.TipoPlanta.Planta).ToString(), "filas por planta", "#183963");
+            yield return (f.Count(x => x.TipoPlanta == ControlCantidadesParser.TipoPlanta.General).ToString(), "filas generales (obras comunes)", "#183963");
+            yield return (f.Count(x => x.TipoPlanta == ControlCantidadesParser.TipoPlanta.Total).ToString(), "filas de total: no se suman", "#374151");
+            yield return (f.Count(x => x.TipoPlanta == ControlCantidadesParser.TipoPlanta.SinPlanta).ToString(), "filas sin planta", "#B45309");
+            yield return (f.Count(x => !x.TieneCantidad).ToString(), "filas sin ninguna cantidad", "#B45309");
+        }
+    }
+
+    private static readonly (string, string)[] FiltrosFila =
+        [("todas", "Todas"), ("pendientes", "Sin actividad"), ("asignadas", "Asignadas"), ("nomide", "No miden avance")];
+
+    private int ContarFiltro(string clave) => _vista!.Filas.Count(f => PasaFiltro(f, clave));
+
+    private static bool PasaFiltro(FilaPrevia f, string clave) => clave switch
+    {
+        "pendientes" => f.Decision == Decision.Pendiente,
+        "asignadas" => f.Decision == Decision.Asignada,
+        "nomide" => f.Decision == Decision.NoMide,
+        _ => true
+    };
+
+    private IEnumerable<FilaPrevia> FilasFiltradas => _vista!.Filas.Where(f => PasaFiltro(f, _filtro)
+        && (string.IsNullOrWhiteSpace(_buscar)
+            || $"{f.Fila.Planta} {f.Fila.Concepto} {f.Fila.Descripcion} {f.CodigoWBS}".Contains(_buscar.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    private string EtiquetaDe(string? codigo) =>
+        codigo is not null && _actPorCodigo.TryGetValue(codigo, out var a) ? a.Etiqueta : "";
+
+    private bool Usada(ControlCantidadesParser.FilaCantidad f, string fuente) =>
+        CantidadesCronogramaService.Elegir(f, _regla) is { Valor: not null } e && e.Fuente == fuente;
+
+    private (string Texto, string Estilo) ResultadoFila(FilaPrevia f)
+    {
+        const string gris = "background:#F3F4F6;color:#374151";
+        if (f.Decision == Decision.NoMide)
+            return (f.Fila.TipoPlanta == ControlCantidadesParser.TipoPlanta.Total ? "Omitida (total)" : "No mide avance", gris);
+        if (f.Decision == Decision.Pendiente || f.CodigoWBS is null) return ("Sin actividad", "background:#FEF3C7;color:#92400E");
+        if (!_porCodigo.TryGetValue(f.CodigoWBS, out var r)) return ("—", gris);
+        if (CantidadesCronogramaService.Elegir(f.Fila, _regla).Valor is null) return ("Sin cantidad en esta fila", "background:#FEF3C7;color:#92400E");
+        return (TextoEstado(r), EstiloEstado(r.Estado));
+    }
+
+    private static string TextoEstado(ResultadoActividad r) => r.Estado switch
+    {
+        EstadoResultado.Nueva => "Nueva",
+        EstadoResultado.Cambia => $"Cambia: {Num(r.Actividad.CantidadTotal)} → {Num(r.TotalNuevo)}",
+        EstadoResultado.SinCambio => "Sin cambio",
+        EstadoResultado.SinCantidad => "Sin cantidad",
+        _ => "Revisar"
+    };
+
+    private static string EstiloEstado(EstadoResultado e) => e switch
+    {
+        EstadoResultado.Nueva => "background:#E7F5E1;color:#2F6B1E",
+        EstadoResultado.Cambia => "background:#E0E7FF;color:#3730A3",
+        EstadoResultado.SinCantidad => "background:#FEF3C7;color:#92400E",
+        EstadoResultado.Conflicto => "background:#FEE2E2;color:#991B1B",
+        _ => "background:#F3F4F6;color:#374151"
+    };
+
+    private static string Num(decimal? v) =>
+        v is decimal d ? d.ToString("#,##0.##", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) : "—";
+}
