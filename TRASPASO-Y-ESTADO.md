@@ -119,7 +119,7 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 ### Decisiones por confirmar con la usuaria / gerencia
 - [ ] Umbrales de estado del Centro de control (hoy propuestos).
 - [ ] Formato oficial del acta de avance del C3 y validación de IVA/AIU/amortización con contabilidad.
-- [ ] Regla de Documentos cuando app y Excel difieren; "Puntos por confirmar" del manual (`docs/word/Pendientes.docx`); campos amarillos de control documental de los Word.
+- [ ] Regla de Documentos cuando app y Excel difieren; "Puntos por confirmar" del manual (`docs/word/Pendientes.docx`); campos amarillos de control documental de los Word; pasar los documentos de la carpeta temporal de SharePoint (`SGC > 06. RenergeIA`) a la carpeta oficial cuando se defina.
 - [ ] Cambiar desde el panel las contraseñas fijas del `DatabaseSeeder` (repo público) y confirmar los perfiles de acceso por defecto.
 
 ### Compromisos (actas)
