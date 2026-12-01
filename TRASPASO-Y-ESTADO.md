@@ -128,6 +128,8 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 ### Infraestructura
 - [ ] **CI/CD con GitHub Actions**: la service account `github-actions-deploy@renergeia-app.iam.gserviceaccount.com` YA existe (no recrearla). Faltan los roles IAM (`roles/run.admin`, `roles/artifactregistry.writer`, `roles/iam.serviceAccountUser`, `roles/cloudbuild.builds.editor`; bloqueado por el clasificador: lo ejecuta la usuaria o se hace en la consola), la key como secreto `GCP_SA_KEY` y `.github/workflows/deploy.yml`.
 - [ ] Gemini: facturación/cuota (429 `RESOURCE_EXHAUSTED`). Dominio `app.renergeia.com`.
+- [ ] Archivos subidos que se guardan en el disco del servidor (`wwwroot/uploads/`: evidencias del checklist ISO 9001 y archivos de Documentos) se pierden en cada despliegue: pasarlos a la base de datos o a Cloud Storage.
+- [ ] Actualizar el instructivo de Helvis y el capítulo 19 del manual con las Etapas 2, 3 y 5 y el número real, y regenerar PDF y Word (guía §43).
 
 ### Evaluaciones HSE
 - [ ] **Certificado por correo**: `src/lib/email.ts` (Resend) ya existe y `MAIL_FROM` está en Cloud Run; falta `RESEND_API_KEY`. Mientras tanto solo se descarga.

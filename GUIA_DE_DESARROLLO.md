@@ -8,7 +8,6 @@
 
 ## Tabla de contenido
 
-0. [Estado actual, rumbo y pendientes (29/11/2026)](#0-estado-actual-rumbo-y-pendientes-al-29-de-noviembre-de-2026)
 1. [Contexto del proyecto](#1-contexto-del-proyecto)
 2. [Visión general de la arquitectura](#2-visión-general-de-la-arquitectura)
 3. [Stack tecnológico](#3-stack-tecnológico)
@@ -2736,7 +2735,8 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 - [ ] Cambiar desde el panel de usuarios las **contraseñas fijas del `DatabaseSeeder`** (admin y cuenta de Luisa; el repo es público).
 - [ ] Configurar los permisos de cada usuario: mientras no se guarden, conservan el acceso total.
 - [ ] **CI/CD con GitHub Actions**: la service account ya existe; faltan los roles IAM, la key como secreto `GCP_SA_KEY` y el workflow (ver `TRASPASO-Y-ESTADO.md` §5). Evitaría además las subidas lentas desde este PC: el deploy del 14/11/2026 falló dos veces porque la subida (~240 MB) superó 5 minutos; se resolvió con `CLOUDSDK_CORE_HTTP_TIMEOUT=3600` antes de `gcloud run deploy`.
-- [ ] Regenerar el instructivo de Helvis (Word/PDF): aún dice que la Etapa 2 está "en preparación".
+- [ ] Actualizar el **instructivo de Helvis** y el **capítulo 19 del manual de usuario** (`docs/instructivo-helvis/`, `docs/manual/19-helvis-whatsapp.md`) con las Etapas 2, 3 y 5 y el número real (aún dicen que la Etapa 2 está "en preparación" y mencionan el número de prueba), y regenerar los PDF (`node docs/build-pdf/build.js`) y los Word (`powershell -File docs/build-word/generar.ps1`).
+- [ ] **Archivos subidos que se guardan en el disco del servidor** (`wwwroot/uploads/`): las evidencias del checklist ISO 9001 (`ChecklistISO9001Service`) y los archivos del módulo Documentos (`DocumentoService`) se pierden en cada despliegue de Cloud Run, porque cada revisión arranca con un contenedor nuevo. Pasarlos a la base de datos (como `FotoHelvis` y `ArchivoActaReunion`) o a Cloud Storage. Revisar si otras páginas HSEQ con evidencias usan la misma ruta.
 - [ ] **Facturación de Gemini** para las funciones con IA (hoy da 429).
 
 **Mejoras ya identificadas**
