@@ -2591,6 +2591,8 @@ Sobre el webhook de la sección 33 se construyó **Helvis**, el asistente de Ren
 - **Prueba sin Meta**: simulador (EF InMemory + `HttpMessageHandler` falso) con 10 escenarios; su salida alimenta la pestaña "Reporte, revisión y bloqueos" del panel.
 - **Número real** +57 312 8751116 conectado el 2026-11-03 (Phone Number ID `1445794348613461`, misma WABA `1571718120841130`; rev 00214). Pendientes con Meta en la sección 44.
 
+- **Especificación funcional** (ahora en el repositorio): `docs/helvis/ESPECIFICACION_HELVIS.md` (v1.1). Su **sección 21** describe la **Etapa 4** aprobada por la usuaria el 2026-12-02 y aún no construida: confirmación de la jornada a las 12:00 m., pedido del reporte al cierre, seguimiento de la aprobación y correcciones, todo siguiendo la **cadena de mando configurable por proyecto** (Villanueva: Coordinador Eduard Rodríguez → Jefe de obra Luisa → Project manager Yesid → Directora de operaciones Michelle), con tiempos de espera y horario por proyecto. Maqueta: claude.ai/artifact/LnPyvr75s1uhZFB4NhR4yQ.
+
 ---
 
 ## 39. Centro de control — una sola fuente de indicadores
@@ -2707,6 +2709,13 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 - [ ] **Documentos:** confirmar la regla cuando la app y el Excel difieren (hoy gana lo editado en la app, con opción "Usar Excel").
 - [ ] **Costos:** reconfirmar que La Soberana es el único proyecto con codificación antigua, y definir los % del semáforo de desfase y las alertas del Presupuesto base vs Real.
 - [ ] **Manuales:** revisar `docs/word/Pendientes.docx` (puntos por confirmar), que control documental complete los campos en amarillo (código, proceso, custodio, firmas) y pasar los documentos de la carpeta temporal de SharePoint a la carpeta oficial.
+
+**Helvis — Etapa 4 (especificada el 2026-12-02, sin construir; `docs/helvis/ESPECIFICACION_HELVIS.md` §21)**
+
+- [ ] Confirmar **quién aprueba primero** en Villanueva (jefe de obra Luisa o project manager Yesid) y si las **plantas VL 1–VL 4 heredan la cadena** de Villanueva general o cada una tiene la suya.
+- [ ] Registrar en Helvis a los **responsables de frente por planta** con sus teléfonos; definir domingos y festivos y qué hacer con un reporte incompleto.
+- [ ] Construir: cadena de mando por proyecto en el panel, motor de seguimientos con Cloud Scheduler, pestaña «Programados» y envío por plantilla fuera de la ventana de 24 h. Puede encenderse primero en modo «solo dentro de 24 horas».
+- [ ] Redactar y enviar a Meta las **6 plantillas** (jornada, reporte, aprobación, corrección, bloqueo, número desconocido) cuando estén aprobados el nombre visible y la verificación de la empresa.
 
 **Helvis en producción (trámites ante Meta)**
 

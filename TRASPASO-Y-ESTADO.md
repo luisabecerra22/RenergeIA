@@ -123,6 +123,9 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 ### Archivos perdidos en despliegues anteriores
 - [ ] Avisar a HSEQ y Documentos que vuelvan a subir lo cargado antes del 01/12/2026 (no se puede recuperar; desde la rev 00220 queda en la base de datos).
 
+### Helvis — Etapa 4 especificada (2026-12-02, sin construir)
+- [ ] Especificación aprobada en `docs/helvis/ESPECIFICACION_HELVIS.md` §21: confirmación de jornada, pedido de reporte, seguimiento de aprobación y correcciones siguiendo la **cadena de mando de cada proyecto** (Villanueva: Eduard → Luisa → Yesid → Michelle). Falta confirmar quién aprueba primero y si las plantas heredan la cadena; luego construir y enviar las 6 plantillas a Meta.
+
 ### Helvis / Meta (destraba la Etapa 4: mensajes que Helvis inicia por horario)
 - [ ] Método de pago en el Administrador de WhatsApp; aprobación del nombre visible "Renergeia Group"; verificación de la empresa.
 - [ ] Plantillas aprobadas (recordatorio de reporte, aviso a aprobadores, aviso de bloqueo, número desconocido). Hasta entonces los avisos que inicia Helvis pueden fallar (131037 / fuera de 24 h).
