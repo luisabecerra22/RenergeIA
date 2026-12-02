@@ -2653,9 +2653,9 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 
 ---
 
-## 44. Estado actual y pendientes (noviembre 2026)
+## 44. Estado actual y pendientes (diciembre 2026)
 
-> Fotografía de **dónde vamos** al 29 de noviembre de 2026. El detalle técnico de cada módulo está en su sección o en el "Registro de aprendizajes" de `CLAUDE.md`; aquí va el resumen para retomar el trabajo.
+> Fotografía de **dónde vamos** al 2 de diciembre de 2026. El detalle técnico de cada módulo está en su sección o en el "Registro de aprendizajes" de `CLAUDE.md`; aquí va el resumen para retomar el trabajo.
 
 ### Revisiones en producción
 
@@ -2683,6 +2683,20 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 | 2026-11-05 → 11-29 | **Evaluaciones HSE**: áreas base (HSE, Recursos Humanos, Calidad) y opción "Otra…" en el editor | En producción (`evaluacion-hse-00062`) | Aprendizaje 2026-11-05 |
 
 ### Qué tenemos pendiente
+
+**Villanueva: proyecto general, plantas y cantidades (lo más próximo, diciembre 2026)**
+
+- [ ] **Crear los 4 proyectos de las plantas** (sugerido "Villanueva VL 1" … "Villanueva VL 4": el nombre debe llevar "VL N" para que la importación de cantidades reconozca la planta de cada fila).
+- [ ] **Cargar el cronograma (.mpp) de cada planta** y el **cronograma general de referencia** en Villanueva (sus actividades sin duración salen como hitos en el panel).
+- [ ] En **Villanueva → Editar → Tipo de proyecto**, marcarlo como **Proyecto general** y elegir sus 4 plantas.
+- [ ] **Decidir qué pasa con lo que ya tiene el proyecto Villanueva** (cronograma de 95 actividades, informes diarios, costos, documentos, restricciones): el panel general **solo suma las plantas**, no lo que esté cargado en el propio general. Opciones: dejarlo como histórico, o volver a cargarlo en la planta que corresponda.
+- [ ] **Primera carga real del control de cantidades** con Juan y Yesid, desde **Cronograma → Cantidades** del general (así cada fila VL 1–VL 4 va a su planta). Antes deben confirmar: la regla de qué cantidad manda (por defecto Construcción → Ingeniería → Propuesta), con qué material se mide cada actividad que agrupa varios (cimentación del CT, canalizaciones, vías) y para qué es la hoja "Ejecución" del Excel. Revisar antes de guardar la fila 26 (cobre desnudo dentro de "Suministro de fibra óptica") y los premoldeados MT.
+- [ ] **Helvis con las plantas**: asignar a cada persona de obra el proyecto de su planta (VL 1…VL 4) en `/helvis`, para que reporte sobre el cronograma correcto.
+- [ ] Confirmar si los **pesos iguales** (25 % por planta) se mantienen o se cambian a presupuesto o capacidad (es un cambio en `ProyectoGeneralService`).
+
+**Archivos que se perdieron en despliegues anteriores**
+
+- [ ] **Avisar a HSEQ y a Documentos** que vuelvan a subir lo que habían cargado antes del 1 de diciembre de 2026 (evidencias de checklists ISO 9001/14001/45001 y Resolución 0312, auditorías por norma, inspección con IA, versiones de documentos y documentos de control de ingreso). Esos archivos no se pueden recuperar; desde la revisión 00220 se guardan en la base de datos y ya no se pierden.
 
 **Decisiones o insumos de la usuaria / gerencia**
 

@@ -114,6 +114,15 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 
 > Lista completa y ordenada por prioridad en `GUIA_DE_DESARROLLO.md` **sección 44**. Resumen:
 
+### Villanueva: proyecto general y cantidades (lo más próximo)
+- [ ] Crear los proyectos "Villanueva VL 1" … "VL 4", cargar sus cronogramas (.mpp) y el cronograma general de referencia, y marcar Villanueva como **Proyecto general** con sus 4 plantas (guía §45).
+- [ ] Decidir qué pasa con lo ya cargado en el proyecto Villanueva (cronograma de 95 actividades, informes, costos, documentos): el panel general solo suma las plantas.
+- [ ] Primera carga del control de cantidades con Juan y Yesid desde Cantidades del general (regla de qué cantidad manda, material por actividad agrupada, hoja "Ejecución").
+- [ ] Asignar en Helvis a cada persona el proyecto de su planta; confirmar si se mantienen los pesos iguales (25 %).
+
+### Archivos perdidos en despliegues anteriores
+- [ ] Avisar a HSEQ y Documentos que vuelvan a subir lo cargado antes del 01/12/2026 (no se puede recuperar; desde la rev 00220 queda en la base de datos).
+
 ### Helvis / Meta (destraba la Etapa 4: mensajes que Helvis inicia por horario)
 - [ ] Método de pago en el Administrador de WhatsApp; aprobación del nombre visible "Renergeia Group"; verificación de la empresa.
 - [ ] Plantillas aprobadas (recordatorio de reporte, aviso a aprobadores, aviso de bloqueo, número desconocido). Hasta entonces los avisos que inicia Helvis pueden fallar (131037 / fuera de 24 h).
