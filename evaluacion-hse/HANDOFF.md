@@ -23,7 +23,7 @@ Detalle funcional y técnico completo en [`README.md`](./README.md).
 
 **Acceso administrador de la app:**
 - Usuario: `admin`
-- Contraseña: `Rg-W0cRDtkJJZ2yZQ`  ← *recomendado cambiarla (ver sección 5)*
+- Contraseña: **no se guarda en este repositorio** (es público). Está en el manual interno; cámbiala desde la pestaña Usuarios o Mi cuenta (ver sección 5).
 
 ## 3. Acceso en Google Cloud
 

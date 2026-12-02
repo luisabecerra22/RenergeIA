@@ -140,7 +140,9 @@ using (var scope = app.Services.CreateScope())
 
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-    await DatabaseSeeder.SeedRolesAndAdminAsync(roleManager, userManager);
+    // La primera cuenta de administrador solo se crea en una base nueva y con Seed__AdminPassword definida.
+    await DatabaseSeeder.SeedRolesAndAdminAsync(roleManager, userManager,
+        app.Configuration["Seed:AdminEmail"], app.Configuration["Seed:AdminPassword"]);
 
     var controlIngresoSvc = scope.ServiceProvider.GetRequiredService<ControlIngresoService>();
     await controlIngresoSvc.SembrarCatalogoAsync();

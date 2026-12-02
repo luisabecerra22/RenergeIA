@@ -64,10 +64,13 @@ async function main(): Promise<void> {
 
   // 3) Administrador inicial (rol admin: ve y gestiona todo).
   const username = process.env.ADMIN_USERNAME || "admin";
-  const password = process.env.ADMIN_PASSWORD || "Renergeia2026*";
+  // La contraseña nunca va en el código (el repositorio es público).
+  const password = process.env.ADMIN_PASSWORD || "";
   const admin = await store.getAdmin(username);
   if (admin) {
     console.log("• Administrador ya existe:", username);
+  } else if (!password) {
+    console.log("!! No se creó el administrador: define ADMIN_PASSWORD (ADMIN_PASSWORD='<clave>' npm run seed).");
   } else {
     const nuevo: Admin = {
       username,

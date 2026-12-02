@@ -2761,7 +2761,8 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 
 **Seguridad y operación**
 
-- [ ] Cambiar desde el panel de usuarios las **contraseñas fijas del `DatabaseSeeder`** (admin y cuenta de Luisa; el repo es público).
+- [x] **Contraseñas fuera del código** (2026-12-02): `DatabaseSeeder` ya no trae contraseñas ni correos; la primera cuenta de administrador solo se crea en una base nueva y con `Seed__AdminPassword` (y `Seed__AdminEmail`) definida en el entorno. En `evaluacion-hse` se quitó la contraseña de `HANDOFF.md` y el valor por defecto de `scripts/seed.ts` (exige `ADMIN_PASSWORD`).
+- [ ] **Cambiar esas contraseñas** (siguen en el historial público de GitHub): en RenergeIA las cuentas `admin@renergeia.com` y la de Luisa (panel de usuarios), y en Evaluaciones HSE la del administrador (pestaña Usuarios o Mi cuenta). Hasta entonces cualquiera que lea el historial del repositorio podría entrar.
 - [ ] Configurar los permisos de cada usuario: mientras no se guarden, conservan el acceso total.
 - [ ] **CI/CD con GitHub Actions**: la service account ya existe; faltan los roles IAM, la key como secreto `GCP_SA_KEY` y el workflow (ver `TRASPASO-Y-ESTADO.md` §5). Evitaría además las subidas lentas desde este PC: el deploy del 14/11/2026 falló dos veces porque la subida (~240 MB) superó 5 minutos; se resolvió con `CLOUDSDK_CORE_HTTP_TIMEOUT=3600` antes de `gcloud run deploy`.
 - [ ] Actualizar el **instructivo de Helvis** y el **capítulo 19 del manual de usuario** (`docs/instructivo-helvis/`, `docs/manual/19-helvis-whatsapp.md`) con las Etapas 2, 3 y 5 y el número real (aún dicen que la Etapa 2 está "en preparación" y mencionan el número de prueba), y regenerar los PDF (`node docs/build-pdf/build.js`) y los Word (`powershell -File docs/build-word/generar.ps1`).

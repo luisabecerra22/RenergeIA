@@ -72,7 +72,7 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 | `rrhh` | area | rrhh |
 | *(por crear si se requiere)* | area | calidad |
 
-> **Las contraseñas NO se guardan en este repo** (es público). Están en el manual interno:
+> **Las contraseñas NO se guardan en este repo** (es público). Desde el 2026-12-02 tampoco hay contraseñas en el código: la primera cuenta de RenergeIA se crea con `Seed__AdminPassword` y la de Evaluaciones con `ADMIN_PASSWORD`. Las contraseñas que estuvieron escritas siguen en el historial de GitHub: **cámbialas** desde el panel. Están en el manual interno:
 > `docs/Manual-Plataforma-Evaluaciones-HSE.pdf` (ese archivo está en `.gitignore`, solo existe local).
 > Para cambiar una contraseña: pestaña **Usuarios** (admin) o **Mi cuenta** (cada quien).
 
