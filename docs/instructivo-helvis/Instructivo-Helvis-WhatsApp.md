@@ -1,157 +1,206 @@
 # Instructivo — Helvis, el asistente de WhatsApp de RenergeIA
 
-> **Para qué sirve:** explicar qué es Helvis, quién puede usarlo, qué responde hoy, cómo se administra desde RenergeIA y qué hacer si algo falla, incluidos los problemas con Meta (WhatsApp).
-> **Quién lo usa:** el equipo de proyectos que consulta por WhatsApp y las personas que administran Helvis en RenergeIA.
+> **Para qué sirve:** explicar qué es Helvis, quién puede usarlo, cómo se reporta el avance y se revisa el informe diario por WhatsApp, cómo se administra desde RenergeIA y qué hacer si algo falla, incluidos los problemas con Meta (WhatsApp).
+> **Quién lo usa:** el equipo de obra (reporta avance y novedades), los aprobadores del informe diario, quienes consultan el estado de sus proyectos y las personas que administran Helvis en RenergeIA.
 > **Responsable de la gestión:** Renergeia. La administración de Helvis, del número y de la cuenta de Meta es **gestión interna**; no depende de proveedores externos.
-> **Versión:** 1.1 — 29 de octubre de 2026.
+> **Versión:** 2.0 — 2 de diciembre de 2026.
 
 ---
 
 ## 1. Qué es Helvis
 
-**Helvis** es el asistente de RenergeIA en WhatsApp. Permite que el equipo de obra y de gestión consulte la información de sus proyectos desde el celular, sin abrir un computador.
+**Helvis** es el asistente de RenergeIA en WhatsApp. Desde el celular, sin abrir un computador, el equipo puede:
 
-- Responde **siempre con la información de RenergeIA**: los mismos datos que se ven en la plataforma (Curva S, cronograma, planificación documental).
-- Funciona con **menús y botones**. Las respuestas las arma la plataforma con reglas fijas, no una inteligencia artificial que improvisa; por eso son predecibles y se pueden auditar.
-- **Reconoce a cada persona por su número de celular.** Si el número no está registrado en RenergeIA, Helvis no entrega ninguna información.
-- **Todo queda guardado:** cada mensaje que entra y cada respuesta que sale se registra en RenergeIA, con fecha, hora y si se entregó o falló.
+- **Reportar el avance del día** en palabras normales («hoy hincamos 80 pilotes en VL 1»), con fotos, personal y horas. Lo reportado llega al **Informe diario** de RenergeIA y actualiza el avance del cronograma.
+- **Reportar novedades y bloqueos** (maquinaria varada, clima, suministros, pagos), que quedan como **restricciones** del proyecto.
+- **Revisar el informe diario**: los aprobadores lo **aprueban o lo devuelven** desde WhatsApp.
+- **Consultar** el avance (Curva S), las alertas documentales y las actividades asignadas.
+
+Cómo trabaja:
+
+- Responde **siempre con la información de RenergeIA**: los mismos datos que se ven en la plataforma.
+- Funciona con **menús, botones y frases cortas**. Las reglas las aplica la plataforma: nada se guarda sin que la persona **confirme el resumen**, y los cálculos son los mismos de la app.
+- **Reconoce a cada persona por su número de celular.** Si el número no está registrado, Helvis no entrega ninguna información.
+- **Todo queda guardado:** cada mensaje, cada reporte y cada foto, con fecha, hora y quién lo envió.
 
 ### Cómo funciona por dentro (resumen)
 
 | Paso | Qué pasa |
 |---|---|
-| 1 | La persona escribe al número de Helvis desde su WhatsApp. |
+| 1 | La persona escribe al número de Helvis (**+57 312 8751116**) desde su WhatsApp. |
 | 2 | Meta (la empresa dueña de WhatsApp) entrega el mensaje a RenergeIA. |
 | 3 | RenergeIA busca el celular entre los contactos registrados y revisa sus permisos y proyectos. |
-| 4 | RenergeIA arma la respuesta con los datos del proyecto y la envía de vuelta por Meta. |
-| 5 | Mensaje y respuesta quedan guardados en el panel **Helvis → Conversaciones**. |
+| 4 | RenergeIA arma la respuesta o el resumen del reporte con los datos del proyecto y la envía por Meta. |
+| 5 | Al confirmar un reporte, RenergeIA lo escribe en el Informe diario y recalcula el avance. |
+| 6 | Mensajes, reportes y fotos quedan en el panel **Helvis** (Conversaciones y Reportes). |
 
 RenergeIA se conecta **directamente** con la plataforma oficial de WhatsApp de Meta (WhatsApp Cloud API), sin intermediarios: solo se pagan las tarifas de Meta.
 
 ---
 
-## 2. Estado actual (octubre de 2026)
+## 2. Estado actual (diciembre de 2026)
 
 | Tema | Estado |
 |---|---|
-| Conexión con WhatsApp | ✅ Funcionando de punta a punta desde el 20/10/2026. |
-| Reconocimiento por celular, permisos y proyectos | ✅ En producción (Etapa 1, verificada el 22/10/2026). |
-| Ajustes de conversación (saludo una vez al día, avisos de fotos y notas de voz, aviso a administradores por números desconocidos) | ✅ En producción desde el 29/10/2026. |
-| Selector de proyecto y menú (avance, alertas, actividades asignadas) | ✅ En producción desde el 27/10/2026. |
-| Registro de avance por WhatsApp (informe diario conversacional) | ⏳ Etapa 2 — en preparación. Hoy Helvis **muestra** las actividades asignadas, pero todavía **no recibe** reportes de avance. |
-| Mensajes automáticos (recordatorios, avisos por horario) | ⛔ Apagados por diseño. Helvis **solo responde**; la única excepción es el aviso a los administradores cuando escribe un número no registrado. |
-| Número de WhatsApp | ✅ **Número real de Renergeia: +57 312 8751116**, conectado el 03/11/2026. Cualquier celular puede escribirle; solo recibe información quien esté registrado en Contactos. El nombre visible "Renergeia Group" está en revisión de Meta. |
+| Número de WhatsApp | ✅ **Número real de Renergeia: +57 312 8751116**, conectado el 03/11/2026. Cualquier celular puede escribirle; solo recibe información quien esté registrado. El nombre visible «Renergeia Group» está en revisión de Meta. |
+| Reconocimiento por celular, permisos y proyectos | ✅ En producción. |
+| Consulta: avance, alertas y actividades asignadas | ✅ En producción. |
+| **Reporte de avance por WhatsApp** (cantidad, %, acumulado, personal, horas y fotos, con resumen y confirmación) | ✅ En producción. |
+| **Revisión del informe diario** («Terminé por hoy» → aviso a aprobadores → Aprobar / Devolver) | ✅ En producción. |
+| **Novedades y bloqueos** (se crean como restricciones; aviso a quienes los reciben) | ✅ En producción. |
+| **Cantidades del cronograma** (total por actividad, para pasar «20 pilotes» a %) | ✅ Disponible en la app (Cronograma → **Cantidades**); falta cargarlas por proyecto. |
+| **Mensajes que Helvis envía solo** (confirmación de jornada a las 12:00 m., pedido del reporte, recordatorios de aprobación) | 📝 **Especificados y aprobados el 02/12/2026** (sección 8); aún no construidos. Requieren plantillas aprobadas por Meta. |
+| Notas de voz, videos y documentos | ⛔ No se guardan: Helvis avisa y pide escribirlo o enviarlo por la app. |
 
 ---
 
 ## 3. Quién puede usar Helvis
 
-1. La persona debe estar **registrada como contacto** en RenergeIA (panel **Helvis → Contactos**) con su celular, y estar **Activa**.
-2. Debe tener **proyectos asignados**: solo ve la información de esos proyectos.
+1. La persona debe estar **registrada como contacto** (panel **Helvis → Contactos**) con su celular, y estar **Activa**.
+2. Debe tener **proyectos asignados**: solo ve y reporta en esos proyectos. En proyectos con plantas (por ejemplo **Villanueva VL 1 a VL 4**), se le asigna el proyecto de su planta.
 3. Sus **permisos** definen qué puede hacer:
 
-| Permiso | Para qué sirve hoy |
+| Permiso | Qué permite |
 |---|---|
-| **Consultar información** | Ver avance, alertas y actividades de sus proyectos. Viene marcado por defecto. **Sin este permiso Helvis no entrega información**, aunque la persona esté registrada. |
-| **Reportar avances** | Preparado para la Etapa 2 (registrar avance por WhatsApp). Se puede asignar desde ya. |
-| **Corregir avances** | Preparado para la Etapa 2. |
-| **Aprobar informes** | Preparado para la etapa del informe diario consolidado. |
-| **Administrador de Helvis** | Identifica a quienes administran el asistente. Reciben por WhatsApp el aviso cuando escribe un número no registrado. |
+| **Consultar información** | Ver avance, alertas y actividades de sus proyectos. Viene marcado por defecto. **Sin este permiso Helvis no entrega información.** |
+| **Reportar avances** | Reportar el avance del día, enviar fotos y reportar novedades o bloqueos. |
+| **Corregir avances** | Corregir un reporte (incluso bajar un porcentaje, con motivo). |
+| **Aprobar informes** | Recibir el aviso cuando un informe pasa a revisión y **aprobarlo o devolverlo**. |
+| **Administrador de Helvis** | Recibe el aviso cuando escribe un número no registrado. |
 
-> Un permiso no incluye a los otros: tener **Consultar** no da derecho a reportar ni a aprobar. Los permisos **solo** se asignan en RenergeIA; Helvis nunca los concede porque alguien diga un nombre o un cargo en el chat.
+Además, dos **avisos** que se marcan por persona:
+
+| Aviso | Qué recibe |
+|---|---|
+| **Informe diario aprobado** | El resumen del informe apenas se aprueba, con el enlace a la app. |
+| **Bloqueos que detienen o limitan el avance** | El aviso inmediato cuando alguien reporta un bloqueo con ese impacto. |
+
+> Un permiso no incluye a los otros. Los permisos **solo** se asignan en RenergeIA; Helvis nunca los concede porque alguien diga un nombre o un cargo en el chat.
 
 ---
 
 ## 4. Cómo se usa (persona registrada)
 
-### 4.1 Iniciar
+### 4.1 Iniciar y elegir el proyecto
 
-1. Guarda el número de Helvis en tus contactos.
-2. Escríbele cualquier mensaje, por ejemplo **hola**.
-3. Helvis te saluda por tu nombre (el registrado en RenergeIA). El saludo aparece solo en el **primer mensaje del día**; después responde directo.
+1. Guarda el número **+57 312 8751116** en tus contactos y escríbele, por ejemplo **hola**. Helvis te saluda por tu nombre en el primer mensaje del día.
+2. **Proyecto:** con uno solo, Helvis lo elige; con 2 o 3, aparecen como botones; con 4 o más, envía una lista numerada (responde el **número**). Lo recuerda **12 horas**; para cambiarlo escribe **proyecto**.
+3. Si pediste algo antes de elegir el proyecto, Helvis lo recuerda y lo responde apenas eliges.
 
-### 4.2 Elegir el proyecto
+### 4.2 Menú del proyecto
 
-- **Si tienes un solo proyecto**, Helvis lo elige solo y te muestra el menú.
-- **Si tienes 2 o 3 proyectos**, aparecen como **botones** con el código de cada proyecto: pulsa uno.
-- **Si tienes 4 o más**, Helvis envía una lista numerada: responde con el **número**.
-- Si pediste algo (por ejemplo *avance*) antes de elegir el proyecto, Helvis lo recuerda y te lo muestra apenas elijas el proyecto.
-- Helvis **recuerda el proyecto elegido durante 12 horas**. Para cambiarlo antes, escribe **proyecto**.
+El menú depende de tus permisos (si son más de tres opciones, llega como lista):
 
-### 4.3 Menú del proyecto
+| Opción | Quién la ve | Qué hace |
+|---|---|---|
+| **✍️ Reportar avance** | Reportar avances | Registrar el avance de una actividad (4.3). |
+| **🚧 Novedad o bloqueo** | Reportar avances | Reportar maquinaria varada, clima, suministros, pagos u otra novedad (4.5). |
+| **✅ Revisar informe** | Aprobar informes | Ver el informe del día y aprobarlo o devolverlo (4.6). |
+| **📊 Ver avance** | Todos | Avance programado y real a hoy, brecha (✅ al día · ⚠️ atraso leve · 🔴 más de 5 puntos) y las 3 actividades más atrasadas. Mismo cálculo de la Curva S del Dashboard. |
+| **📋 Alertas** | Todos | Documentos que necesitan atención: en rojo (8 días o más), en amarillo (4 a 7) y los 5 más urgentes con «en cancha de» quién están. |
+| **📝 Informe diario** | Todos | Tus actividades asignadas y lo que ya reportaste hoy. |
 
-Aparecen tres botones:
+También puedes escribir: **1**/*avance*, **2**/*alertas*, **3**/*informe*, *proyecto* (cambiar), **menú** (volver al menú). *Costo*, *presupuesto* o *pago* reciben el aviso de que esa consulta aún no está disponible por WhatsApp.
 
-| Botón | Qué responde |
+### 4.3 Reportar el avance del día
+
+Puedes empezar con **✍️ Reportar avance** o escribir directamente el reporte. Ejemplos que Helvis entiende:
+
+| Escribes | Helvis lo entiende como |
 |---|---|
-| **📊 Ver avance** | Avance **programado** y **real** a hoy, la **brecha** en puntos porcentuales con un indicador (✅ al día · ⚠️ atraso leve · 🔴 atraso mayor a 5 puntos) y las 3 actividades más atrasadas: primero las que tienes asignadas; si no tienes, las del proyecto. Son los mismos números de la Curva S del Dashboard. |
-| **📋 Alertas** | Documentos de la planificación documental que necesitan atención: cuántos están en **rojo** (8 días o más sin atender), en **amarillo** (4 a 7 días) y en total, con los 5 más urgentes, sus días y **en cancha de** quién están (Renergeia o Cliente). |
-| **📝 Informe diario** | Tus **actividades asignadas** en ese proyecto con su avance actual. El registro de avance por WhatsApp llega en la Etapa 2. |
+| «Hoy hincamos 80 pilotes en VL 1» | **Cantidad del día**: se suma a lo acumulado hasta ayer. |
+| «Llevamos 400 pilotes» | **Acumulado** a hoy. |
+| «Vamos en 35 %» | **Porcentaje** acumulado de la actividad. |
+| «8 personas, 9 horas» | Personal y horas del frente. |
 
-También puedes escribir en lugar de pulsar botones (sin importar mayúsculas ni tildes):
+El recorrido:
 
-| Escribe | Equivale a |
-|---|---|
-| **1**, *avance*, *consulta* | Ver avance |
-| **2**, *alertas*, *vencimientos*, *pendientes* | Alertas |
-| **3**, *informe*, *reporte*, *diario* | Informe diario |
-| *proyecto*, *cambiar* | Cambiar de proyecto |
-| *costo*, *presupuesto*, *pago* | Aviso de que la consulta de costos por WhatsApp aún no está disponible |
-| **menú** o cualquier otro texto | Vuelve a mostrar el menú |
+1. **Actividad:** si el texto no deja claro cuál es, Helvis muestra la lista de tus actividades asignadas (o las del proyecto) para elegir.
+2. **Valor:** si falta, te pide la cantidad o el porcentaje. Si ya reportaste esa actividad hoy, pregunta si es **adicional** o una **corrección**.
+3. **Personal y horas** (opcional) y **fotos** (opcional: envíalas y toca **Continuar**).
+4. **Resumen:** Helvis muestra la actividad, la cantidad del día y el avance antes → después (por ejemplo «32,7 % → 39,2 % (120 de 306 und)»), con botones para **confirmar** o corregir.
+5. **Al confirmar**, queda en el **Informe diario** del día y se actualiza el avance de la actividad y de sus padres.
+6. Después eliges **➕ Otra actividad**, **📤 Terminé por hoy** (4.6) o **🏠 Menú**.
 
-### 4.4 Lo que Helvis todavía no guarda
+Reglas que aplica Helvis:
+
+- **Nada se guarda sin confirmar.** Un reporte sin confirmar queda como borrador y no toca el avance oficial.
+- Si la actividad **no tiene cantidad total** en el cronograma, la cantidad se guarda igual y el **% queda pendiente** (nunca en cero) hasta que se cargue el total en **Cronograma → Cantidades**.
+- Si lo reportado deja el acumulado **por encima del total**, Helvis lo rechaza y pide revisar el dato.
+- **Bajar** un porcentaje exige un **motivo**, que queda en el informe.
+- El **reporte del día anterior** («ayer hincamos…») se acepta hasta las **10:00 a. m.**; después lo registra un aprobador en la app.
+- Un informe ya **aprobado** no recibe más reportes; uno **devuelto** vuelve a borrador al corregirlo.
+
+### 4.4 Fotos
+
+- Envía las fotos **durante el reporte** (paso de fotos) o justo antes: una foto suelta se adjunta sola al próximo reporte que hagas en las **2 horas** siguientes.
+- Las fotos quedan en la base de datos de RenergeIA y se ven en el detalle del **Informe diario** y en su PDF.
+- Solo quien tiene **Reportar avances** puede enviar fotos que se guarden.
+
+### 4.5 Novedades y bloqueos
+
+1. Elige **🚧 Novedad o bloqueo** y el tipo: **Maquinaria varada**, **Clima**, **Suministros o herramientas**, **Pago o anticipo pendiente** u **Otra novedad**.
+2. Helvis hace las preguntas de ese tipo (por ejemplo, para maquinaria: qué máquina, desde qué hora, si es propia o subcontratada, qué atención ha tenido).
+3. Indica cómo **afecta el trabajo**: ⛔ detiene el avance · ⚠️ avanza con límites · ✅ no afecta; y, si aplica, la **actividad** afectada.
+4. Al confirmar, queda como **restricción** del proyecto (número RES-###) en la app, marcada como reportada por WhatsApp.
+5. Si **detiene o limita** el avance, Helvis avisa de inmediato a quienes tienen el aviso **Bloqueos**.
+6. Cuando se solucione, desde obra se responde **«Ya se resolvió»** y Helvis la cierra.
+
+### 4.6 Revisión del informe diario
+
+1. Al terminar, el responsable toca **📤 Terminé por hoy**: Helvis muestra lo que consolidó y el informe pasa a **En revisión**.
+2. Todos los contactos con **Aprobar informes** en ese proyecto reciben el aviso con botones **Aprobar** / **Devolver** (también desde **✅ Revisar informe**).
+3. **Vale una sola decisión**: la primera que llegue.
+4. **Aprobado:** quienes tienen el aviso **Informe diario aprobado** reciben el resumen y el enlace a la app.
+5. **Devuelto:** el aprobador escribe qué corregir y el informe vuelve a borrador para que obra lo complete.
+
+### 4.7 Lo que Helvis no guarda
 
 | Si envías… | Helvis responde |
 |---|---|
-| Una **foto, video o documento** | Que lo recibió pero **no queda guardado**; las fotos van por ahora en el Informe diario de la app. |
 | Una **nota de voz** | Que aún no puede escucharlas y te pide escribirlo. |
-| Un texto que **parece un reporte de obra** (ej. *hincamos 120 pilotes en la mesa 4*) | Que el reporte por WhatsApp aún no está activo y que **no quedó guardado** como avance; el avance se registra en el Informe diario de la app. |
+| Un **video, documento o sticker** | Que lo recibió pero **no queda guardado**; por ahora solo se guardan fotos. |
+| Una foto **sin el permiso Reportar avances** | Que no queda guardada porque el número no tiene ese permiso. |
+| Un texto que parece reporte **sin el permiso Reportar avances** | Que el mensaje **no quedó guardado** como avance. |
 
-### 4.5 Números no registrados
+### 4.8 Números no registrados
 
-Si alguien escribe desde un celular que no está en RenergeIA (o que está inactivo):
-
-- Helvis responde con cortesía, se presenta y pregunta **qué necesita y con quién quiere comunicarse**.
-- **No entrega ninguna información** de proyectos ni datos del equipo.
-- Si sigue escribiendo, responde *"quedó registrado tu mensaje"* (la bienvenida se repite como máximo una vez cada 24 horas).
-- Todo lo que escriba queda en **Helvis → Conversaciones**.
-- Helvis **avisa por WhatsApp a los contactos marcados como Administrador de Helvis** con el número y el mensaje. Si ese administrador no le ha escrito a Helvis en las últimas 24 horas, Meta puede rechazar el aviso (queda como *fallo* en Conversaciones); por eso conviene revisar el panel igualmente.
+Si escribe un celular que no está en RenergeIA (o que está inactivo): Helvis responde con cortesía, **no entrega información**, guarda todo en **Conversaciones** y avisa a los contactos **Administrador de Helvis** con el nombre del perfil de WhatsApp y un enlace que abre esa conversación en el panel. Si el administrador no le ha escrito a Helvis en las últimas 24 horas, Meta puede rechazar ese aviso (queda como *fallo*).
 
 ---
 
 ## 5. Cómo se administra (panel Helvis en RenergeIA)
 
-Menú lateral → **Helvis**. Tiene tres pestañas.
+Menú lateral → **Helvis**. Tiene cuatro pestañas.
 
 ### 5.1 Contactos — registrar a una persona
 
-1. Pulsa **Nuevo contacto**.
-2. Llena **Nombre** y **Celular** (obligatorios), **Cargo** y **Correo**.
-   - El celular se guarda solo con dígitos y con indicativo de país. Si escribes un celular colombiano de 10 dígitos que empieza por 3, RenergeIA le agrega el **57** automáticamente (ej. 3187222977 → 573187222977).
-3. Marca los **Proyectos que puede ver**.
-4. Marca **Qué puede hacer** (permisos de la sección 3).
-5. Deja **Activo** marcado.
-6. Opcional: **En pausa hasta** y **Motivo de la pausa** (ej. vacaciones) —se tendrá en cuenta cuando existan mensajes automáticos— y **Notas**.
-7. Pulsa **Guardar**.
+1. **Nuevo contacto**: **Nombre** y **Celular** (obligatorios), **Cargo** y **Correo**. Un celular colombiano de 10 dígitos que empieza por 3 recibe el **57** automáticamente.
+2. Marca los **Proyectos que puede ver** (en Villanueva, el proyecto de su planta).
+3. Marca **Qué puede hacer** (permisos) y los **avisos** que recibe (sección 3).
+4. Deja **Activo** marcado. Opcional: **En pausa hasta** y su motivo (vacaciones), y **Notas**.
+5. **Guardar**. Para dar de baja sin perder el historial, desmarca **Activo** en lugar de eliminar.
 
-Para dar de baja a alguien **sin perder su historial**, edítalo y desmarca **Activo** (en lugar de eliminarlo).
+### 5.2 Conversaciones
 
-### 5.2 Conversaciones — revisar lo que se habló
-
-- A la izquierda, la lista de números con su último mensaje y el total.
-- Al seleccionar uno, el hilo completo tipo chat, en **hora Colombia**, con el estado de cada respuesta (**enviado** o **fallo**).
-- Úsala para: atender números desconocidos, comprobar qué se le respondió a alguien y detectar envíos fallidos.
+Lista de números con su último mensaje; al elegir uno, el hilo completo en **hora Colombia** con el estado de cada respuesta (**enviado** / **fallo**). Sirve para atender números desconocidos, comprobar qué se respondió y detectar envíos fallidos.
 
 ### 5.3 Asignaciones — actividades por responsable
 
-1. Elige el **Responsable** y el **Proyecto**.
-2. Aparecen las actividades hoja del **cronograma vigente** con fechas, avance, frente y a quién más están asignadas (**También asignada a**).
-3. Marca las actividades (o usa **✓ Asignar todas** / **✕ Quitar todas**) y, si aplica, escribe el **Frente**.
-4. Pulsa **Guardar**.
+1. Elige el **Responsable** y el **Proyecto**; aparecen las actividades hoja del **cronograma vigente**.
+2. Marca las actividades (o **✓ Asignar todas**) y, si aplica, el **Frente**. **Guardar**.
+3. Las actividades asignadas son las que Helvis ofrece primero al reportar. Tras una **reprogramación** aparece el aviso de asignaciones en una versión anterior: **Desactivarlas** y asignar de nuevo.
 
-Avisos que puede mostrar:
-- *No tiene el permiso Reportar avances*: se le pueden asignar actividades, pero cuando llegue la Etapa 2 no podrá reportarlas hasta activarle ese permiso.
-- *Asignaciones que apuntan a una versión anterior del cronograma*: pasa tras una reprogramación. Pulsa **Desactivarlas** y vuelve a asignar en la versión vigente.
+### 5.4 Reportes — lo que llegó por WhatsApp
+
+Tabla de los últimos reportes de avance (persona, proyecto, actividad, fecha de trabajo, lo reportado, avance, recursos, fotos y estado: **borrador**, **confirmado** o **cancelado**) y de las novedades y bloqueos reportados por WhatsApp.
+
+### 5.5 Lo que Helvis necesita en cada proyecto
+
+- **Cronograma vigente** cargado (Cronograma de Actividades).
+- **Cantidades totales** de las actividades (**Cronograma → Cantidades**, importando el control de cantidades): sin ellas, los reportes en cantidad dejan el % pendiente.
+- **Asignaciones** de actividades a cada responsable.
+- Al menos un contacto con **Aprobar informes** y quienes reciben **informes aprobados** y **bloqueos**.
 
 ---
 
@@ -159,11 +208,11 @@ Avisos que puede mostrar:
 
 | Regla | Qué significa para nosotros |
 |---|---|
-| **Ventana de 24 horas** | Helvis solo puede responder libremente dentro de las 24 horas siguientes al último mensaje de la persona. Para escribirle a alguien que no ha escrito, Meta exige **plantillas aprobadas** previamente (aún no creadas). Por eso hoy Helvis solo responde. |
-| **Número de prueba** | Solo acepta mensajes de **máximo 5 celulares** previamente autorizados. Los mensajes de cualquier otro celular **se descartan en silencio**: no llegan a RenergeIA y no quedan en Conversaciones. |
-| **Costos** | Desde el 01/10/2026 Meta cobra los mensajes, con **1.000 mensajes de servicio gratis al mes por número**. Tarifas de referencia para Colombia: utilidad/servicio US$ 0,0008 por mensaje; marketing US$ 0,0125. |
-| **Seguridad de la cuenta** | Meta exige que **cada persona** que administra el Portfolio comercial de Renergeia tenga activada una **llave de acceso (passkey)** en su cuenta. |
+| **Ventana de 24 horas** | Helvis solo puede escribir libremente dentro de las 24 horas siguientes al último mensaje de la persona. Fuera de esa ventana, Meta exige **plantillas aprobadas**. Por eso hoy los avisos a aprobadores, bloqueos o administradores pueden fallar si el destinatario no le ha escrito ese día. |
+| **Costos** | Meta cobra los mensajes que envía Helvis (≈ COP 2,95 por mensaje de utilidad) con **1.000 respuestas de servicio gratis al mes** por número. Lo que escriben las personas no cuesta. |
+| **Seguridad de la cuenta** | Meta exige que **cada persona** que administra el Portfolio comercial de Renergeia tenga activada una **llave de acceso (passkey)**. |
 | **Nombre visible** | El nombre con el que aparece el número debe estar aprobado por Meta; si no, Meta puede rechazar envíos de forma intermitente. |
+| **Verificación de la empresa** | Sube el límite de conversaciones que puede iniciar Helvis; necesaria para la Etapa 4. |
 
 ---
 
@@ -173,54 +222,81 @@ Avisos que puede mostrar:
 
 | Situación | Causa probable | Qué hacer |
 |---|---|---|
-| Escribo a Helvis y **no responde nada** | Le escribiste a otro número (el de Helvis es el +57 312 8751116) o hay una falla del servicio. | Confirma el número. Si es el correcto, avisa a la persona administradora para que revise el servicio. |
-| Helvis responde *"Este número aún no está registrado conmigo"* | Tu celular no está en **Contactos**, está mal escrito o el contacto está **inactivo**. | La persona administradora revisa el celular (con indicativo 57) y que esté **Activo**. |
-| *"Aún no tienes proyectos asignados"* | El contacto no tiene proyectos marcados. | Asignar proyectos en **Contactos → Editar**. |
-| No aparece un proyecto que sí manejo | No está marcado en **Proyectos que puede ver**, o el proyecto está en la papelera de RenergeIA. | Marcarlo en el contacto; si está en la papelera, restaurarlo en Proyectos. |
-| *"Aún no tienes actividades asignadas en este proyecto"* | No hay asignaciones en ese proyecto. | Asignarlas en **Helvis → Asignaciones**. |
-| El avance de Helvis no coincide con el Dashboard | Se consultaron en momentos distintos o el cronograma cambió entre consultas. | Ambos usan el mismo cálculo (Curva S). Vuelve a consultar; si persiste, revisar la versión vigente del cronograma. |
-| *"Este número está registrado, pero aún no tiene habilitada la consulta"* | El contacto no tiene el permiso **Consultar información**. | Activarlo en **Contactos → Editar**. |
-| Envié una foto o un reporte y *no quedó guardado* | El registro por WhatsApp llega en la Etapa 2. | Registrar el avance y las fotos en el **Informe diario** de la app. |
-| El administrador no recibió el aviso de un número desconocido | El administrador no le había escrito a Helvis en 24 horas (regla de Meta). | Revisar **Helvis → Conversaciones**; se resolverá con una plantilla aprobada. |
-| Helvis siempre me devuelve el menú | El texto no corresponde a ninguna opción. | Usa los botones o escribe 1, 2, 3 o *proyecto*. |
-| Quiero cambiar de proyecto | Helvis recuerda el último durante 12 horas. | Escribe **proyecto**. |
-| Cambió mi número de celular | Helvis reconoce por número. | La persona administradora actualiza el **Celular** del contacto; el historial anterior se conserva. |
+| Escribo a Helvis y **no responde nada** | Otro número o falla del servicio. | Confirma el número (+57 312 8751116). Si es correcto, avisa a la persona administradora. |
+| *«Este número aún no está registrado conmigo»* | Celular sin registrar, mal escrito o **inactivo**. | Revisar el celular (con indicativo 57) y que esté **Activo**. |
+| *«Este número aún no tiene proyectos asignados»* | El contacto no tiene proyectos marcados. | Asignarlos en **Contactos → Editar**. |
+| No veo **Reportar avance** en el menú | Falta el permiso **Reportar avances**. | Activarlo en **Contactos → Editar**. |
+| Helvis no encuentra mi actividad | No está asignada o el nombre no coincide. | Elegirla de la lista que muestra Helvis; asignarla en **Asignaciones**. |
+| *«La actividad aún no tiene cantidad total»* / el % queda pendiente | Falta la cantidad total en el cronograma. | Cargarla en **Cronograma → Cantidades**. Lo reportado se conserva y el % se calcula al guardar el total. |
+| *«El acumulado quedaría en … y el total del cronograma es …»* | El dato supera la cantidad total. | Revisar el dato; si el total está mal, corregirlo en **Cantidades** (con motivo). |
+| No acepta el reporte de ayer | Pasaron las 10:00 a. m. | Lo registra un aprobador en el Informe diario de la app. |
+| No acepta más reportes del día | El informe ya está **aprobado**. | Un cambio sobre un informe aprobado lo hace el aprobador en la app. |
+| El aprobador no recibió el aviso de revisión | No le había escrito a Helvis en 24 horas (regla de Meta). | Que entre a **✅ Revisar informe** o a la app; se resolverá con las plantillas de la Etapa 4. |
+| Envié una nota de voz o un video y no quedó | Solo se guardan fotos y texto. | Escribirlo; el video o documento va por la app. |
+| El avance de Helvis no coincide con el Dashboard | Consultas en momentos distintos o cambio de cronograma. | Ambos usan el mismo cálculo; vuelve a consultar y revisa la versión vigente. |
+| Cambió mi número de celular | Helvis reconoce por número. | Actualizar el **Celular** del contacto; el historial se conserva. |
 
 ### 7.2 Problemas con Meta o con el servicio
 
 | Situación | Cómo se reconoce | Qué hacer |
 |---|---|---|
-| **Helvis no responde a nadie, pero los mensajes sí aparecen en Conversaciones con estado *fallo*** | Los mensajes entran, las respuestas fallan. Casi siempre es el **token de acceso** de Meta vencido o revocado (error 401 / código 190). | 1) En **business.facebook.com → Configuración del negocio → Usuarios → Usuarios del sistema**, elegir el usuario del sistema del bot → **Generar token** → app del bot → caducidad **Nunca** → permisos *whatsapp_business_messaging* y *whatsapp_business_management*. 2) Cargar el nuevo token en el servidor de RenergeIA (variable `WhatsApp__AccessToken`, con `--update-env-vars`; ver `GUIA_DE_DESARROLLO.md` §33). El token se muestra una sola vez: guardarlo en un lugar seguro y **nunca** enviarlo por chat ni correo. |
-| **Algunas respuestas fallan y otras no** | Rechazos intermitentes de Meta (visto el 27/10/2026 con el error del nombre visible). | RenergeIA ya **reintenta automáticamente 3 veces**. Si se repite, revisar en **WhatsApp Manager** el estado del número y del **nombre visible** (que esté aprobado). |
-| **Ningún mensaje llega a Conversaciones** (ni de personas registradas) | Meta no está entregando al servidor: suscripción del webhook caída, número desconectado o servidor detenido. | 1) Revisar que la plataforma RenergeIA abra normalmente. 2) En **WhatsApp Manager**, verificar que el número aparezca **Conectado** y sin restricciones. 3) Si todo está bien, el área técnica revisa la suscripción del webhook (pasos en `GUIA_DE_DESARROLLO.md` §33; **no** volver a suscribir si ya está activa). |
-| **Meta pide "Passkey required" / "La llave de acceso no está activada"** | Una persona del Portfolio comercial no tiene passkey. Meta bloquea administrar el número. | Cada persona activa su propia passkey: **Centro de cuentas → Contraseña y seguridad → Autenticación en dos pasos → elegir la cuenta → Llave de acceso**, y confirma con huella, rostro o PIN. Debe hacerse en **la misma cuenta** que Meta marca en rojo; si el PC no lo ofrece, hacerlo desde la app de Facebook/Instagram en el celular. |
-| **El número quedó restringido, en revisión o con calidad baja** | Aviso en WhatsApp Manager (calidad roja, límite de mensajes, número bloqueado). | No forzar envíos. Revisar el motivo en **WhatsApp Manager → Calidad / Estado**; apelar desde ahí si corresponde. Helvis solo responde a quien escribe, lo que reduce el riesgo. |
-| **Meta pide verificar el negocio o actualizar datos** | Aviso en Business Settings. | Lo atiende la persona administradora del Portfolio comercial con los documentos de Renergeia. |
-| **Llega un cobro o aviso de facturación de Meta** | Consumo por encima de los 1.000 mensajes de servicio gratis del mes. | Revisar en **WhatsApp Manager → Información (Insights)** el volumen; cualquier cambio de método de pago lo decide gerencia. |
-| **Se sospecha que un token se filtró** (se pegó en un chat, correo o documento) | — | Inmediatamente: **Usuarios del sistema → Revocar tokens**, generar uno nuevo y cargarlo en el servidor (fila 1). |
+| **Helvis no responde a nadie, pero los mensajes sí aparecen en Conversaciones con estado *fallo*** | Los mensajes entran y las respuestas fallan. Casi siempre es el **token de acceso** de Meta vencido o revocado (error 401 / código 190). | 1) En **business.facebook.com → Configuración del negocio → Usuarios → Usuarios del sistema**, elegir el usuario del sistema del bot → **Generar token** → caducidad **Nunca** → permisos *whatsapp_business_messaging* y *whatsapp_business_management*. 2) Cargarlo en el servidor (variable `WhatsApp__AccessToken` con `--update-env-vars`; ver `GUIA_DE_DESARROLLO.md` §33). Guardarlo en un lugar seguro y **nunca** enviarlo por chat ni correo. |
+| **Algunas respuestas fallan y otras no** | Rechazos intermitentes de Meta. | RenergeIA reintenta 3 veces. Si se repite, revisar en **WhatsApp Manager** el estado del número y del **nombre visible**. |
+| **Ningún mensaje llega a Conversaciones** | Meta no entrega al servidor: suscripción caída, número desconectado o servidor detenido. | 1) Revisar que RenergeIA abra. 2) En **WhatsApp Manager**, el número debe aparecer **Conectado**. 3) El área técnica revisa la suscripción del webhook (`GUIA_DE_DESARROLLO.md` §33; **no** volver a suscribir si ya está activa). |
+| **«Passkey required» / «La llave de acceso no está activada»** | Una persona del Portfolio no tiene passkey. | Cada persona activa la suya: **Centro de cuentas → Contraseña y seguridad → Autenticación en dos pasos → Llave de acceso**, en la misma cuenta que Meta marca en rojo. |
+| **El número quedó restringido o con calidad baja** | Aviso en WhatsApp Manager. | No forzar envíos; revisar **Calidad / Estado** y apelar si corresponde. |
+| **Meta pide verificar el negocio o actualizar datos** | Aviso en Business Settings. | Lo atiende la persona administradora del Portfolio con los documentos de Renergeia. |
+| **Llega un cobro de Meta** | Consumo sobre las 1.000 respuestas gratis del mes. | Revisar el volumen en **WhatsApp Manager → Información**; cambios de pago los decide gerencia. |
+| **Se sospecha que un token se filtró** | — | **Usuarios del sistema → Revocar tokens**, generar uno nuevo y cargarlo en el servidor. |
 
-> **Ruta de escalamiento interna:** 1) persona administradora de Helvis (revisa Contactos y Conversaciones) → 2) persona administradora del Portfolio comercial de Meta (número, tokens, passkeys) → 3) área técnica de RenergeIA (servidor y webhook). La gestión es **interna de Renergeia**.
+> **Ruta de escalamiento interna:** 1) persona administradora de Helvis (Contactos, Conversaciones y Reportes) → 2) persona administradora del Portfolio comercial de Meta (número, tokens, passkeys) → 3) área técnica de RenergeIA (servidor y webhook).
 
 ---
 
-## 8. Pendientes para pasar de prueba a operación
+## 8. Lo que sigue: Etapa 4 (especificada y aprobada el 02/12/2026)
 
-| # | Pendiente | Quién | Por qué importa |
+Helvis **escribirá por su cuenta** a horas fijas, siguiendo la **cadena de mando de cada proyecto**. El detalle completo está en `docs/helvis/ESPECIFICACION_HELVIS.md`, sección 21.
+
+**Cadena de mando de Villanueva** (la usan también las plantas VL 1 a VL 4):
+
+| Nivel | Cargo | Persona | Qué hace |
 |---|---|---|---|
-| 1 | ✅ **Número real conectado** (+57 312 8751116, 03/11/2026). Falta que Meta apruebe el nombre visible y **agregar un método de pago** en el Administrador de WhatsApp → Configuraciones de pagos. | Administración del Portfolio | Sin método de pago Helvis solo puede responder; no puede iniciar conversaciones ni usar plantillas. |
-| 2 | **Dejar la app de Meta administrada solo por cuentas de Renergeia** (el App Secret y el acceso al portal de desarrolladores). | Administración del Portfolio | Hoy la app fue creada con una cuenta externa; para que la gestión sea 100 % interna, Renergeia debe tener el control total. ⚠ Por confirmar el procedimiento con Meta. |
-| 3 | **Registrar a todo el equipo** en Contactos con sus celulares y proyectos. | Administración de Helvis | Sin registro no hay información. |
-| 4 | **Cantidades y unidades del cronograma** (cantidad total y unidad por actividad). | Planeación | Necesarias para que en la Etapa 2 se pueda reportar "50 de 200 hincas" y no solo porcentajes. |
-| 5 | **Plantillas aprobadas** por Meta (recordatorios, avisos). | Administración del Portfolio | Para que Helvis pueda escribir primero (fuera de la ventana de 24 h). |
-| 6 | **Etapa 2: reporte de avance por WhatsApp** con resumen y confirmación antes de guardar. | Desarrollo | El objetivo final: que el informe diario se alimente desde el celular. |
+| 1 | Coordinador mecánico (y los demás coordinadores que se registren) | Eduard Rodríguez | Confirma la jornada y reporta el avance |
+| 2 | Jefe de obra | Luisa Becerra | Recibe escalamientos, **aprueba primero**, completa los reportes incompletos, recibe bloqueos |
+| 3 | Project manager | Yesid Cortés | Aprueba si el jefe de obra no lo hace (o si fue ella quien completó el informe), recibe bloqueos e informes aprobados |
+| 4 | Directora de operaciones | Michelle Barney | Último nivel: designa quién aprueba si nadie lo hizo; recibe informes aprobados |
+
+**Seguimientos previstos** (todos los días, incluidos domingos y festivos en Villanueva; pausa de recordatorios de 6:00 p. m. a 7:00 a. m.):
+
+1. **12:00 m. — confirmación de la jornada** al coordinador; recordatorio a las 12:30 y aviso al jefe de obra a la 1:00 p. m.
+2. **Al fin de la jornada — pedido del reporte**; recordatorios a los 10 y 20 minutos y aviso al jefe de obra a los 30.
+3. **Reporte incompleto:** lista de lo que falta al coordinador; a los 30 minutos pasa al jefe de obra para que lo complete. Quien completa el informe no lo aprueba: pasa al project manager.
+4. **Aprobación:** jefe de obra → a los 10 minutos project manager → directora de operaciones.
+5. **Correcciones devueltas:** recordatorios cada 30 minutos y escalamiento a la hora.
+
+Para activarla falta: el nombre visible aprobado, la verificación de la empresa, las **6 plantillas** aprobadas por Meta (jornada, reporte, aprobación, corrección, bloqueo, número desconocido) y construirla en RenergeIA.
 
 ---
 
-## 9. Buenas prácticas
+## 9. Pendientes para la operación completa
 
-- Registra a cada persona con **su celular personal** y solo los proyectos que necesita ver.
+| # | Pendiente | Quién |
+|---|---|---|
+| 1 | Aprobación del **nombre visible** «Renergeia Group» y **verificación de la empresa** en Meta; confirmar que el método de pago quedó asignado a la cuenta de WhatsApp. | Administración del Portfolio |
+| 2 | **Registrar al equipo de obra** con su proyecto (en Villanueva, el de su planta), permisos y avisos; hoy solo está el coordinador mecánico Eduard Rodríguez. | Administración de Helvis |
+| 3 | **Cargar las cantidades totales** de cada proyecto (Cronograma → Cantidades). | Planeación (Juan / Yesid) |
+| 4 | **Asignar actividades** a cada responsable. | Administración de Helvis |
+| 5 | **Plantillas** de Meta y construcción de la **Etapa 4** (sección 8). | Administración del Portfolio y desarrollo |
+| 6 | Dejar la app de Meta administrada solo por cuentas de Renergeia. | Administración del Portfolio |
+
+---
+
+## 10. Buenas prácticas
+
+- Registra a cada persona con **su celular personal** y solo los proyectos que necesita.
 - Da de baja con **Activo** desmarcado, no eliminando: así se conserva el historial.
-- Revisa **Conversaciones** al menos una vez por semana para atender números desconocidos y respuestas fallidas.
-- Después de una **reprogramación del cronograma**, revisa las **Asignaciones** (aviso de versión anterior).
+- Carga las **cantidades totales** antes de pedir reportes en cantidad.
+- Revisa **Conversaciones** y **Reportes** al menos una vez por semana.
+- Después de una **reprogramación del cronograma**, revisa las **Asignaciones**.
 - **Nunca** compartas tokens, el App Secret ni códigos de verificación por WhatsApp, correo o documentos.
 - Ante un problema con Meta, revisa primero **Conversaciones**: si los mensajes entran y las respuestas fallan, es el token; si no entra nada, es la conexión con Meta.

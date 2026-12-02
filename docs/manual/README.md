@@ -55,6 +55,7 @@
 
 | Fecha | Cambio |
 |---|---|
+| 2026-12-02 | **19 Helvis** al día: reporte de avance por WhatsApp (cantidad, %, acumulado, personal y fotos con confirmación), novedades y bloqueos como restricciones, revisión y aprobación del informe, pestaña Reportes, número real +57 312 8751116, cantidades del cronograma y la Etapa 4 especificada (cadena de mando). **1 Proyectos**: proyecto general que suma a sus plantas. **2 Cronograma**: pestaña Cantidades. Instructivo de Helvis v2.0. |
 | 2026-10-29 | Nuevo capítulo **20 Usuarios y permisos**: panel de Configuración con usuarios, proyectos y módulos por persona, niveles Ver / Editar / Aprobar, HSEQ por área, perfiles y bitácora. |
 | 2026-10-28 | Nuevos capítulos **17 Compromisos**, **18 Centro de control** y **19 Helvis**; Dashboard (avance por actividades y presupuesto) y Costos (variación temporal desde cortes de pagos, etiquetas Presupuesto base y Seguimiento de pagos) actualizados. Se crean el Manual general para gerencia y el Instructivo de Helvis, con PDF en colores de marca. |
 | 2026-09-26 | Documentos: columna **Acciones** fija al inicio de la tabla, ventana **Editar documento** con todos los campos (incluidos Redline/As-Built y responsables), estado **No aplica** con motivo obligatorio, Informe PDF corregido (abría en blanco) y la página ya no se ensancha con la tabla. Se retiró el módulo **No Conformidades** del menú del proyecto (duplicado con HSEQ → Calidad). |
