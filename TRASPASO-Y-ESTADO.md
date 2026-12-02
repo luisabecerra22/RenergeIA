@@ -124,7 +124,7 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 - [ ] Avisar a HSEQ y Documentos que vuelvan a subir lo cargado antes del 01/12/2026 (no se puede recuperar; desde la rev 00220 queda en la base de datos).
 
 ### Helvis — Etapa 4 especificada (2026-12-02, sin construir)
-- [ ] Especificación aprobada en `docs/helvis/ESPECIFICACION_HELVIS.md` §21: confirmación de jornada, pedido de reporte, seguimiento de aprobación y correcciones siguiendo la **cadena de mando de cada proyecto** (Villanueva: Eduard → Luisa → Yesid → Michelle). Decidido el 2026-12-02: aprueba primero Luisa (jefe de obra) y luego Yesid; las plantas usan la cadena del general; se trabaja domingos y festivos; el reporte incompleto lo completa el jefe de obra (§21.7, propuesta por confirmar). Falta registrar a los demás responsables de frente (hoy solo Eduard), construir y enviar las 6 plantillas a Meta.
+- [ ] Especificación aprobada en `docs/helvis/ESPECIFICACION_HELVIS.md` §21: confirmación de jornada, pedido de reporte, seguimiento de aprobación y correcciones siguiendo la **cadena de mando de cada proyecto** (Villanueva: Eduard → Luisa → Yesid → Michelle). Decidido el 2026-12-02: aprueba primero Luisa (jefe de obra) y luego Yesid; las plantas usan la cadena del general; se trabaja domingos y festivos; el reporte incompleto lo completa el jefe de obra y quien lo completa no lo aprueba: pasa a Yesid (§21.7, confirmado). Falta registrar a los demás responsables de frente (hoy solo Eduard), construir y enviar las 6 plantillas a Meta.
 
 ### Helvis / Meta (destraba la Etapa 4: mensajes que Helvis inicia por horario)
 - [ ] Método de pago en el Administrador de WhatsApp; aprobación del nombre visible "Renergeia Group"; verificación de la empresa.

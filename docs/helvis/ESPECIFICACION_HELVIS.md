@@ -629,15 +629,14 @@ Resuelto por la usuaria el 2 de diciembre de 2026:
 1. ~~Quién aprueba primero~~ → **el jefe de obra (Luisa)**; si no responde, el **project manager (Yesid)**.
 2. ~~Plantas VL 1–VL 4~~ → **usan la cadena de Villanueva general**.
 3. ~~Domingos y festivos~~ → **se trabaja** (Villanueva): Helvis hace los seguimientos todos los días.
-4. ~~Reporte incompleto~~ → lo **completa el jefe de obra** (Luisa); propuesta detallada en 21.7.
+4. ~~Reporte incompleto~~ → lo **completa el jefe de obra** (Luisa) con la secuencia de 21.7, **confirmada** por la usuaria, incluida la regla de que quien completa el informe no lo aprueba (pasa al project manager).
 
 Sigue pendiente:
 
 5. **Registrar a los demás responsables de frente** (por ahora solo Eduard Rodríguez, coordinador mecánico) con sus teléfonos en Helvis: lo hace la usuaria en los espacios de la cadena.
-6. Confirmar la propuesta de 21.7 (en especial la regla de no aprobarse a sí misma).
-7. Las plantillas deben estar aprobadas por Meta para enviar fuera de la ventana de 24 horas.
+6. Las plantillas deben estar aprobadas por Meta para enviar fuera de la ventana de 24 horas.
 
-### 21.7 Reporte incompleto (propuesta del 2 de diciembre de 2026; el principio lo decidió la usuaria)
+### 21.7 Reporte incompleto (confirmado por la usuaria el 2 de diciembre de 2026)
 
 **Principio (decidido por la usuaria):** si el reporte del día queda incompleto, el responsable final es el **jefe de obra**, que debe llenarlo.
 
@@ -662,5 +661,5 @@ Sigue pendiente:
 - El informe **no pasa a aprobación como completo** mientras falte algo: queda marcado «Incompleto» con la lista de lo que falta, visible en la app y en el panel de Helvis.
 - Luisa puede completarlo **en la app** (Informe diario) o **por WhatsApp** respondiéndole a Helvis (mismo flujo de reporte, con confirmación).
 - **Trazabilidad:** cada dato que complete la jefe de obra queda con su nombre («completado por Luisa Becerra, jefe de obra»), separado de lo que reportó el coordinador; Helvis le avisa al coordinador qué se completó, para que lo tenga en cuenta en los próximos reportes (como en 12.3).
-- **No aprobarse a sí misma:** si quien completó el informe es el primer aprobador (Luisa), la aprobación de ese informe pasa directo al siguiente nivel con «aprueba informes» (Yesid). *(Propuesta por confirmar.)*
+- **No aprobarse a sí misma:** si quien completó el informe es el primer aprobador (Luisa), la aprobación de ese informe pasa directo al siguiente nivel con «aprueba informes» (Yesid). *(Confirmado: nadie aprueba un informe que llenó.)*
 - Si se completa marcando «no se trabajó» en una actividad, el motivo queda en el informe como novedad del día.
