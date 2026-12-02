@@ -2712,8 +2712,9 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 
 **Helvis — Etapa 4 (especificada el 2026-12-02, sin construir; `docs/helvis/ESPECIFICACION_HELVIS.md` §21)**
 
-- [ ] Confirmar **quién aprueba primero** en Villanueva (jefe de obra Luisa o project manager Yesid) y si las **plantas VL 1–VL 4 heredan la cadena** de Villanueva general o cada una tiene la suya.
-- [ ] Registrar en Helvis a los **responsables de frente por planta** con sus teléfonos; definir domingos y festivos y qué hacer con un reporte incompleto.
+- [x] Decidido el 2026-12-02: aprueba primero el **jefe de obra (Luisa)** y luego el **project manager (Yesid)**; las **plantas VL 1–VL 4 usan la cadena de Villanueva general**; **se trabaja domingos y festivos**; un **reporte incompleto lo completa el jefe de obra** (secuencia propuesta en la §21.7 de la especificación).
+- [ ] Confirmar la propuesta de reporte incompleto (§21.7), en especial que quien completa el informe no lo apruebe: pasa al siguiente aprobador.
+- [ ] La usuaria registra en Helvis a los demás **responsables de frente** (por ahora solo el coordinador mecánico Eduard Rodríguez) en los espacios de la cadena.
 - [ ] Construir: cadena de mando por proyecto en el panel, motor de seguimientos con Cloud Scheduler, pestaña «Programados» y envío por plantilla fuera de la ventana de 24 h. Puede encenderse primero en modo «solo dentro de 24 horas».
 - [ ] Redactar y enviar a Meta las **6 plantillas** (jornada, reporte, aprobación, corrección, bloqueo, número desconocido) cuando estén aprobados el nombre visible y la verificación de la empresa.
 

@@ -543,23 +543,27 @@ Helvis escribe **por iniciativa propia** a horas fijas (hora de Colombia), sin e
 
 Cada proyecto configura su propia **cadena de mando**: niveles en orden, cada uno con un cargo, una persona (contacto registrado en Helvis) y lo que hace en la cadena. Helvis sigue ese orden para saber a quién escribir y a quién escalar: si un nivel no responde dentro del tiempo de espera, pasa al siguiente.
 
-**Ejemplo acordado para Villanueva:**
+**Cadena confirmada para Villanueva (2 de diciembre de 2026):**
 
 | Nivel | Cargo | Persona | Qué hace en la cadena |
 |---|---|---|---|
-| 1 | Coordinador | Eduard Rodríguez | Confirma la jornada y reporta el avance |
-| 2 | Jefe de obra | Luisa Becerra | Recibe escalamientos; aprueba informes; recibe bloqueos |
-| 3 | Project manager | Yesid Cortés | Recibe escalamientos; aprueba informes; recibe bloqueos; recibe el informe aprobado |
+| 1 | Coordinador mecánico | Eduard Rodríguez | Confirma la jornada y reporta el avance |
+| 1 | Otros coordinadores / responsables de frente | *(espacios por registrar por la usuaria)* | Confirman la jornada y reportan el avance de su frente |
+| 2 | Jefe de obra | Luisa Becerra | Recibe escalamientos; **aprueba primero** los informes; completa los reportes incompletos (21.7); recibe bloqueos |
+| 3 | Project manager | Yesid Cortés | Recibe escalamientos; aprueba si el jefe de obra no lo hace (o si fue ella quien completó el informe, 21.7); recibe bloqueos; recibe el informe aprobado |
 | 4 | Directora de operaciones | Michelle Barney | Último nivel: recibe escalamientos, designa quién aprueba si nadie lo hizo y recibe el informe aprobado |
 
 **Roles que puede tener un nivel** (se activan por separado): confirma la jornada · reporta avance · recibe escalamientos · aprueba informes · designa quién aprueba · recibe bloqueos · recibe el informe aprobado.
+
+Decisiones del 2 de diciembre de 2026: **aprueba primero el jefe de obra (Luisa) y luego el project manager (Yesid)**; las plantas **VL 1–VL 4 usan la misma cadena de Villanueva general**; por ahora el único responsable de frente es el **coordinador mecánico Eduard Rodríguez**, y la pantalla debe dejar espacios para que la usuaria registre a los demás coordinadores cuando los tenga; **se trabaja domingos y festivos** (Villanueva).
 
 **Configuración por proyecto** (pantalla en el panel `/helvis`):
 
 - Agregar, quitar y ordenar niveles; elegir la persona entre los contactos de Helvis.
 - **Tiempos de espera antes de escalar** (valores por defecto, editables): confirmar la jornada 30 min · enviar el reporte 30 min · aprobar el informe 10 min · corregir un informe devuelto 60 min.
 - **Horario de Helvis en el proyecto:** escribe desde las 7:00 a. m. y pausa los recordatorios a las 6:00 p. m. (por defecto); casillas para sábados y para domingos y festivos.
-- **Proyecto general con plantas** (Villanueva → VL 1…VL 4): las plantas pueden usar la cadena del general o tener cada una la suya (por ejemplo, un coordinador distinto por planta).
+- **Proyecto general con plantas** (Villanueva → VL 1…VL 4): por defecto las plantas **usan la cadena del general** (decidido para Villanueva); se deja la opción de que una planta tenga la suya si en el futuro tiene otro coordinador.
+- **Varios responsables en un mismo nivel:** el nivel 1 admite varias personas (un coordinador por frente o disciplina); cada uno recibe la confirmación de jornada y el pedido de reporte de su frente.
 
 ### 21.3 Los cuatro seguimientos (confirmado; ejemplo con la cadena de Villanueva)
 
@@ -618,10 +622,45 @@ El reporte sigue el flujo ya implementado (resumen → confirmación → Informe
 
 Variables previstas: nombre, proyecto o planta, hora, fecha. Requisitos previos en Meta: nombre visible «Renergeia Group» aprobado, verificación de la empresa y método de pago asignado a la cuenta de WhatsApp.
 
-### 21.6 Por confirmar antes de construir
+### 21.6 Decisiones y pendientes antes de construir
 
-1. **Quién aprueba primero** en Villanueva: el jefe de obra (Luisa) o el project manager (Yesid). La maqueta propone el jefe de obra y, si no responde, el PM.
-2. **Plantas VL 1–VL 4:** si heredan la cadena de Villanueva general o cada una tiene la suya. La maqueta propone heredar con opción de cambiar.
-3. **Responsables de frente por planta** y sus teléfonos registrados en Helvis.
-4. **Domingos y festivos**, y qué hacer con un **reporte incompleto** (sección 18, punto 4).
-5. Las plantillas deben estar aprobadas por Meta para enviar fuera de la ventana de 24 horas.
+Resuelto por la usuaria el 2 de diciembre de 2026:
+
+1. ~~Quién aprueba primero~~ → **el jefe de obra (Luisa)**; si no responde, el **project manager (Yesid)**.
+2. ~~Plantas VL 1–VL 4~~ → **usan la cadena de Villanueva general**.
+3. ~~Domingos y festivos~~ → **se trabaja** (Villanueva): Helvis hace los seguimientos todos los días.
+4. ~~Reporte incompleto~~ → lo **completa el jefe de obra** (Luisa); propuesta detallada en 21.7.
+
+Sigue pendiente:
+
+5. **Registrar a los demás responsables de frente** (por ahora solo Eduard Rodríguez, coordinador mecánico) con sus teléfonos en Helvis: lo hace la usuaria en los espacios de la cadena.
+6. Confirmar la propuesta de 21.7 (en especial la regla de no aprobarse a sí misma).
+7. Las plantillas deben estar aprobadas por Meta para enviar fuera de la ventana de 24 horas.
+
+### 21.7 Reporte incompleto (propuesta del 2 de diciembre de 2026; el principio lo decidió la usuaria)
+
+**Principio (decidido por la usuaria):** si el reporte del día queda incompleto, el responsable final es el **jefe de obra**, que debe llenarlo.
+
+**Cuándo se considera incompleto** (Helvis lo revisa 30 minutos después del fin de la jornada confirmada, o cuando el coordinador dice «Terminé por hoy»):
+
+- Una actividad **asignada** a un responsable con jornada confirmada no tiene avance del día (ni cantidad, ni %, ni «hoy no se trabajó en esto» con motivo).
+- Falta el **personal y las horas** del frente.
+- Un frente confirmó jornada y no envió ningún reporte.
+- Una actividad tiene cantidad total y se reportó solo un % sin cantidad (aviso, no bloquea).
+
+**Secuencia propuesta:**
+
+| Momento | A quién | Mensaje / acción |
+|---|---|---|
+| Al detectar el faltante | El coordinador que reportó (Eduard) | Lista concreta: «Para cerrar el informe de hoy falta: Hincado VL 2 (sin avance), personal y horas.» Puede completarlo ahí mismo o responder «no se trabajó» con el motivo |
+| + 15 min | El mismo | Un recordatorio |
+| + 30 min | **Jefe de obra (Luisa)** | «El informe de hoy de Villanueva quedó incompleto. Falta: … Complételo en la app o respóndame aquí.» Con el enlace al informe |
+| Mientras siga incompleto | Luisa | Recordatorio cada 30 min hasta las 6:00 p. m.; si pasa de esa hora, se retoma a las 7:00 a. m. |
+
+**Reglas propuestas:**
+
+- El informe **no pasa a aprobación como completo** mientras falte algo: queda marcado «Incompleto» con la lista de lo que falta, visible en la app y en el panel de Helvis.
+- Luisa puede completarlo **en la app** (Informe diario) o **por WhatsApp** respondiéndole a Helvis (mismo flujo de reporte, con confirmación).
+- **Trazabilidad:** cada dato que complete la jefe de obra queda con su nombre («completado por Luisa Becerra, jefe de obra»), separado de lo que reportó el coordinador; Helvis le avisa al coordinador qué se completó, para que lo tenga en cuenta en los próximos reportes (como en 12.3).
+- **No aprobarse a sí misma:** si quien completó el informe es el primer aprobador (Luisa), la aprobación de ese informe pasa directo al siguiente nivel con «aprueba informes» (Yesid). *(Propuesta por confirmar.)*
+- Si se completa marcando «no se trabajó» en una actividad, el motivo queda en el informe como novedad del día.
