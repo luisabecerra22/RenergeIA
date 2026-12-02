@@ -47,6 +47,7 @@ builder.Services.AddScoped<RenergeIA.Web.Services.Acceso.UsuariosAccesoService>(
 builder.Services.AddScoped<InformeDiarioService>();
 builder.Services.AddScoped<FacturacionService>();
 builder.Services.AddScoped<CantidadesCronogramaService>();
+builder.Services.AddSingleton<ArchivoService>();
 builder.Services.AddScoped<DocumentoService>();
 builder.Services.AddScoped<PlanificacionDocumentalService>();
 builder.Services.AddScoped<CostoService>();
@@ -104,6 +105,30 @@ app.MapGet("/helvis/fotos/{id:int}", async (int id, RenergeIADbContext db) =>
         .Select(f => new { f.Contenido, f.MimeType }).FirstOrDefaultAsync();
     return foto is null ? Results.NotFound() : Results.File(foto.Contenido, foto.MimeType);
 }).RequireAuthorization();
+// Archivos subidos por los usuarios (guardados en la base de datos): solo con sesión iniciada.
+app.MapGet("/archivos/{clave}/{**nombre}", async (string clave, RenergeIADbContext db, HttpContext http) =>
+{
+    if (!Guid.TryParseExact(clave, "N", out var g)) return Results.NotFound();
+    var a = await db.ArchivosAlmacenados.AsNoTracking().Where(x => x.Clave == g)
+        .Select(x => new { x.Contenido, x.MimeType, x.NombreArchivo }).FirstOrDefaultAsync();
+    if (a is null) return Results.NotFound();
+    var disposicion = ArchivoService.SeMuestraEnNavegador(a.MimeType) ? "inline" : "attachment";
+    var cd = new Microsoft.Net.Http.Headers.ContentDispositionHeaderValue(disposicion);
+    cd.SetHttpFileName(a.NombreArchivo); // filename* en UTF-8 para nombres con tildes
+    http.Response.Headers.ContentDisposition = cd.ToString();
+    http.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    return Results.File(a.Contenido, a.MimeType);
+}).RequireAuthorization();
+// Enlaces a archivos de antes del 2026-12-01 (wwwroot/uploads): el disco del contenedor se borró en
+// los despliegues. Se explica qué pasó en vez de mostrar una página vacía.
+app.MapGet("/uploads/{**ruta}", () => Results.Content(
+    "<!doctype html><html lang=\"es\"><meta charset=\"utf-8\"><title>Archivo no disponible</title>" +
+    "<body style=\"font-family:Montserrat,Verdana,sans-serif;max-width:640px;margin:60px auto;padding:0 16px;color:#111921\">" +
+    "<h1 style=\"color:#183963;font-size:22px\">Archivo no disponible</h1>" +
+    "<p>Este archivo se subió antes del 1 de diciembre de 2026, cuando la plataforma guardaba los archivos en el servidor " +
+    "temporal, y se perdió en una actualización. Desde esa fecha los archivos se guardan en la base de datos.</p>" +
+    "<p><strong>Qué hacer:</strong> vuelve a subir el archivo desde la misma pantalla (evidencia, versión del documento o documento de control de ingreso).</p>" +
+    "</body></html>", "text/html; charset=utf-8", statusCode: 404)).RequireAuthorization();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

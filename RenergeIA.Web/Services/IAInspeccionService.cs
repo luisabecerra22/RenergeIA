@@ -73,7 +73,7 @@ public class IAInspeccionService
 {
     private readonly IHttpClientFactory _httpFactory;
     private readonly IConfiguration _config;
-    private readonly IWebHostEnvironment _env;
+    private readonly ArchivoService _archivos;
 
     private static readonly JsonSerializerOptions _jsonOpts = new()
     {
@@ -81,11 +81,11 @@ public class IAInspeccionService
         WriteIndented = false
     };
 
-    public IAInspeccionService(IHttpClientFactory httpFactory, IConfiguration config, IWebHostEnvironment env)
+    public IAInspeccionService(IHttpClientFactory httpFactory, IConfiguration config, ArchivoService archivos)
     {
         _httpFactory = httpFactory;
         _config = config;
-        _env = env;
+        _archivos = archivos;
     }
 
     public async Task<(AnalisisIAResult? Resultado, string? Error)> AnalizarAsync(
@@ -242,24 +242,12 @@ RESPONDE ÚNICAMENTE CON UN JSON VÁLIDO SIN TEXTO ADICIONAL:
     {
         try
         {
-            var ruta = Path.Combine(_env.WebRootPath,
-                evidenciaUrl.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-
-            if (!File.Exists(ruta)) return (null, "", false);
-
-            var ext = Path.GetExtension(ruta).ToLowerInvariant();
-            var mediaType = ext switch
-            {
-                ".jpg" or ".jpeg" => "image/jpeg",
-                ".png"            => "image/png",
-                ".gif"            => "image/gif",
-                ".webp"           => "image/webp",
-                _                 => ""
-            };
-            if (string.IsNullOrEmpty(mediaType)) return (null, "", false);
-
-            var bytes  = await File.ReadAllBytesAsync(ruta);
-            var base64 = Convert.ToBase64String(bytes);
+            // La evidencia está en la base de datos (ArchivosAlmacenados).
+            var archivo = await _archivos.LeerAsync(evidenciaUrl);
+            if (archivo is null) return (null, "", false);
+            var mediaType = archivo.Value.MimeType;
+            if (mediaType is not ("image/jpeg" or "image/png" or "image/gif" or "image/webp")) return (null, "", false);
+            var base64 = Convert.ToBase64String(archivo.Value.Contenido);
             return (base64, mediaType, true);
         }
         catch { return (null, "", false); }

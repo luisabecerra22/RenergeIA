@@ -54,6 +54,7 @@ public class RenergeIADbContext : IdentityDbContext<ApplicationUser>, IDataProte
     public DbSet<ItemFacturacion> ItemsFacturacion => Set<ItemFacturacion>();
     public DbSet<CorteFacturacion> CortesFacturacion => Set<CorteFacturacion>();
     public DbSet<DetalleCorteFacturacion> DetallesCorteFacturacion => Set<DetalleCorteFacturacion>();
+    public DbSet<ArchivoAlmacenado> ArchivosAlmacenados => Set<ArchivoAlmacenado>();
     public DbSet<EquivalenciaCantidad> EquivalenciasCantidad => Set<EquivalenciaCantidad>();
     public DbSet<CambioCantidadActividad> CambiosCantidadActividad => Set<CambioCantidadActividad>();
     public DbSet<ActaReunion> ActasReunion => Set<ActaReunion>();
@@ -473,6 +474,18 @@ public class RenergeIADbContext : IdentityDbContext<ApplicationUser>, IDataProte
             e.HasIndex(x => new { x.CorteFacturacionId, x.ItemFacturacionId }).IsUnique();
             e.HasOne(x => x.Corte).WithMany(c => c.Detalles).HasForeignKey(x => x.CorteFacturacionId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Item).WithMany().HasForeignKey(x => x.ItemFacturacionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ===== Archivos subidos (antes en wwwroot/uploads, que Cloud Run borra en cada despliegue) =====
+        modelBuilder.Entity<ArchivoAlmacenado>(e =>
+        {
+            e.ToTable("ArchivosAlmacenados");
+            e.HasIndex(x => x.Clave).IsUnique();
+            e.Property(x => x.NombreArchivo).HasMaxLength(260);
+            e.Property(x => x.MimeType).HasMaxLength(150);
+            e.Property(x => x.Categoria).HasMaxLength(50);
+            e.Property(x => x.SubidoPor).HasMaxLength(200);
+            e.HasIndex(x => new { x.Categoria, x.ProyectoId });
         });
 
         // ===== Cantidades del cronograma (control de cantidades) =====

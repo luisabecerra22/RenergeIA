@@ -17,8 +17,8 @@ public record RequisitoNorma(
 
 public class NormaChecklistService
 {
-    private readonly IWebHostEnvironment _env;
-    public NormaChecklistService(IWebHostEnvironment env) => _env = env;
+    private readonly ArchivoService _archivos;
+    public NormaChecklistService(ArchivoService archivos) => _archivos = archivos;
 
     // ── Metadatos de cada norma ──────────────────────────────────────────────
 
@@ -128,27 +128,14 @@ public class NormaChecklistService
 
     // ── Subida de evidencias ─────────────────────────────────────────────────
 
+    // La evidencia queda en la base de datos (ArchivosAlmacenados), no en el disco del contenedor.
     public async Task<string> GuardarEvidenciaAsync(IBrowserFile file, int auditoriaId, long maxBytes = 10_000_000)
     {
-        var carpeta = Path.Combine(_env.WebRootPath, "uploads", "auditorias", auditoriaId.ToString());
-        Directory.CreateDirectory(carpeta);
-
-        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
-        var nombre = $"{Guid.NewGuid()}{ext}";
-        var ruta = Path.Combine(carpeta, nombre);
-
-        await using var fs = new FileStream(ruta, FileMode.Create);
-        await file.OpenReadStream(maxAllowedSize: maxBytes).CopyToAsync(fs);
-
-        return $"/uploads/auditorias/{auditoriaId}/{nombre}";
+        await using var s = file.OpenReadStream(maxAllowedSize: maxBytes);
+        return await _archivos.GuardarAsync(s, file.Name, "evidencia-auditoria");
     }
 
-    public void EliminarEvidencia(string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        var ruta = Path.Combine(_env.WebRootPath, url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-        if (File.Exists(ruta)) File.Delete(ruta);
-    }
+    public void EliminarEvidencia(string? url) => _ = _archivos.EliminarAsync(url);
 
     // ── Exportar CSV / Excel ─────────────────────────────────────────────────
 

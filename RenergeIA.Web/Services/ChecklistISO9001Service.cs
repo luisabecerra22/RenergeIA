@@ -6,31 +6,18 @@ namespace RenergeIA.Web.Services;
 
 public class ChecklistISO9001Service
 {
-    private readonly IWebHostEnvironment _env;
+    private readonly ArchivoService _archivos;
 
-    public ChecklistISO9001Service(IWebHostEnvironment env) => _env = env;
+    public ChecklistISO9001Service(ArchivoService archivos) => _archivos = archivos;
 
+    // La evidencia queda en la base de datos (ArchivosAlmacenados), no en el disco del contenedor.
     public async Task<string> GuardarEvidenciaAsync(IBrowserFile file, int proyectoId, long maxBytes = 10_000_000)
     {
-        var carpeta = Path.Combine(_env.WebRootPath, "uploads", "evidencias", proyectoId.ToString());
-        Directory.CreateDirectory(carpeta);
-
-        var ext = Path.GetExtension(file.Name).ToLowerInvariant();
-        var nombreArchivo = $"{Guid.NewGuid()}{ext}";
-        var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
-
-        await using var fs = new FileStream(rutaCompleta, FileMode.Create);
-        await file.OpenReadStream(maxAllowedSize: maxBytes).CopyToAsync(fs);
-
-        return $"/uploads/evidencias/{proyectoId}/{nombreArchivo}";
+        await using var s = file.OpenReadStream(maxAllowedSize: maxBytes);
+        return await _archivos.GuardarAsync(s, file.Name, "evidencia-checklist", proyectoId);
     }
 
-    public void EliminarEvidencia(string? url)
-    {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        var ruta = Path.Combine(_env.WebRootPath, url.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
-        if (File.Exists(ruta)) File.Delete(ruta);
-    }
+    public void EliminarEvidencia(string? url) => _ = _archivos.EliminarAsync(url);
 
     public byte[] GenerarCsvExcel(ChecklistAuditoria auditoria)
     {

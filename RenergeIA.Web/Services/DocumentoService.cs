@@ -6,7 +6,7 @@ namespace RenergeIA.Web.Services;
 
 public class DocumentoService
 {
-    private readonly IWebHostEnvironment _env;
+    private readonly ArchivoService _archivos;
 
     private static readonly HashSet<string> ExtensionesPermitidas = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -18,13 +18,14 @@ public class DocumentoService
 
     private const long MaxTamanioBytes = 50L * 1024 * 1024; // 50 MB
 
-    public DocumentoService(IWebHostEnvironment env)
+    public DocumentoService(ArchivoService archivos)
     {
-        _env = env;
+        _archivos = archivos;
     }
 
-    // Guarda el archivo en wwwroot/uploads/documentos/{proyectoId}/{documentoId}/
-    // Retorna (ruta relativa, null) al éxito o (null, mensaje de error) al fallar.
+    // Guarda el archivo en la base de datos (ArchivosAlmacenados). Antes iba a wwwroot/uploads,
+    // que Cloud Run borra en cada despliegue. Retorna (ruta relativa "archivos/{clave}/{nombre}", null)
+    // al éxito o (null, mensaje de error) al fallar. La ruta va sin "/" inicial, como antes.
     public async Task<(string? Ruta, string? Error)> GuardarArchivoAsync(
         Stream contenido,
         string nombreOriginal,
@@ -40,24 +41,10 @@ public class DocumentoService
         if (tamanio > MaxTamanioBytes)
             return (null, "El archivo supera el límite de 50 MB.");
 
-        var carpeta = Path.Combine(
-            _env.WebRootPath, "uploads", "documentos",
-            proyectoId.ToString(), documentoId.ToString());
-
-        Directory.CreateDirectory(carpeta);
-
         var versionLimpia = numeroVersion.Replace(" ", "_");
         var nombreArchivo = $"{documentoId}_v{versionLimpia}_{Path.GetFileName(nombreOriginal)}";
-        var rutaCompleta = Path.Combine(carpeta, nombreArchivo);
-
-        await using var fs = File.Create(rutaCompleta);
-        await contenido.CopyToAsync(fs);
-
-        var ruta = Path.Combine("uploads", "documentos",
-            proyectoId.ToString(), documentoId.ToString(), nombreArchivo)
-            .Replace('\\', '/');
-
-        return (ruta, null);
+        var url = await _archivos.GuardarAsync(contenido, nombreArchivo, "documento", proyectoId);
+        return (url.TrimStart('/'), null);
     }
 
     // Calcula la siguiente versión: Rev 0 → Rev A → Rev B → ... → Rev Z → Rev AA
@@ -110,13 +97,12 @@ public class DocumentoService
             v.EsVersionActual = false;
     }
 
-    // Elimina el archivo físico; no lanza excepción si no existe.
-    public void EliminarArchivo(string rutaRelativa)
-    {
-        var ruta = Path.Combine(_env.WebRootPath, rutaRelativa.Replace('/', Path.DirectorySeparatorChar));
-        if (File.Exists(ruta))
-            File.Delete(ruta);
-    }
+    // Elimina el archivo guardado; no lanza excepción si no existe.
+    public Task EliminarArchivoAsync(string rutaRelativa) => _archivos.EliminarAsync(rutaRelativa);
+
+    // Contenido de un archivo guardado. Null si no existe (los de antes, en uploads/, se perdieron en los despliegues).
+    public Task<(byte[] Contenido, string MimeType, string Nombre)?> LeerArchivoAsync(string rutaRelativa) =>
+        _archivos.LeerAsync(rutaRelativa);
 
     public async Task<bool> CodigoEsUnicoAsync(
         RenergeIADbContext db, int proyectoId, string codigo, int? excluirId = null)
@@ -138,7 +124,4 @@ public class DocumentoService
         if (bytes < 1024L * 1024 * 1024) return $"{bytes / (1024.0 * 1024):F1} MB";
         return $"{bytes / (1024.0 * 1024 * 1024):F2} GB";
     }
-
-    public string ObtenerRutaCompleta(string rutaRelativa) =>
-        Path.Combine(_env.WebRootPath, rutaRelativa.Replace('/', Path.DirectorySeparatorChar));
 }

@@ -340,16 +340,17 @@ else
     {
         try
         {
-            var rutaCompleta = DocService.ObtenerRutaCompleta(version.RutaArchivo);
-            if (!File.Exists(rutaCompleta))
+            var archivo = await DocService.LeerArchivoAsync(version.RutaArchivo);
+            if (archivo is null)
             {
-                _mensaje = "El archivo no se encontró en el servidor.";
+                _mensaje = ArchivoService.EsRutaAntigua(version.RutaArchivo)
+                    ? "Este archivo se subió antes del 1 de diciembre de 2026 y se perdió en una actualización del servidor. Vuelve a subirlo como nueva versión."
+                    : "El archivo no se encontró en el servidor.";
                 _tipoMensaje = "warning";
                 return;
             }
 
-            var bytes = await File.ReadAllBytesAsync(rutaCompleta);
-            var base64 = Convert.ToBase64String(bytes);
+            var base64 = Convert.ToBase64String(archivo.Value.Contenido);
             var mimeType = ObtenerMimeType(version.NombreArchivo);
 
             await JS.InvokeVoidAsync("downloadFile", version.NombreArchivo, base64, mimeType);
