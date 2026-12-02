@@ -2687,6 +2687,15 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 
 ### Qué tenemos pendiente
 
+**Lo más urgente (resumen al 2 de diciembre de 2026)**
+
+1. **Cambiar las contraseñas** que estuvieron escritas en el repositorio público (RenergeIA: `admin@renergeia.com` y la cuenta de Luisa; Evaluaciones HSE: administrador). El código ya no las tiene, pero siguen en el historial de GitHub.
+2. **Villanueva:** crear VL 1–VL 4, cargar sus cronogramas y marcar Villanueva como proyecto general; decidir qué pasa con lo ya cargado en Villanueva.
+3. **Avisar a HSEQ y Documentos** que vuelvan a subir los archivos cargados antes del 01/12/2026.
+4. **Cantidades:** primera carga del control de cantidades con Juan y Yesid.
+5. **Helvis:** registrar al equipo de obra (hoy solo Eduard), trámites de Meta (nombre visible, verificación, plantillas) y construir la Etapa 4 ya especificada.
+6. **Word de los manuales:** regenerarlos cuando aparezca la plantilla `MA-SG-GC-001-A.docx`.
+
 **Villanueva: proyecto general, plantas y cantidades (lo más próximo, diciembre 2026)**
 
 - [ ] **Crear los 4 proyectos de las plantas** (sugerido "Villanueva VL 1" … "Villanueva VL 4": el nombre debe llevar "VL N" para que la importación de cantidades reconozca la planta de cada fila).

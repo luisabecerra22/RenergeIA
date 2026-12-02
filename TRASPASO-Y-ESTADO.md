@@ -140,6 +140,9 @@ gcloud run deploy renergeia-web --source . --project renergeia-app \
 ### Compromisos (actas)
 - [ ] Auditoría de Firebase y cuándo apagar "Actas IA"; vínculo manual `ProyectoActa` → `Proyecto` en la UI; probar la carga Word con base de datos.
 
+### Seguridad (urgente)
+- [ ] Cambiar las contraseñas que estuvieron escritas en el repositorio público: RenergeIA (`admin@renergeia.com` y la cuenta de Luisa, en Configuración → Usuarios) y Evaluaciones HSE (administrador, en Usuarios o Mi cuenta). El código ya no las tiene (2026-12-02), pero siguen en el historial de GitHub.
+
 ### Infraestructura
 - [ ] **CI/CD con GitHub Actions**: la service account `github-actions-deploy@renergeia-app.iam.gserviceaccount.com` YA existe (no recrearla). Faltan los roles IAM (`roles/run.admin`, `roles/artifactregistry.writer`, `roles/iam.serviceAccountUser`, `roles/cloudbuild.builds.editor`; bloqueado por el clasificador: lo ejecuta la usuaria o se hace en la consola), la key como secreto `GCP_SA_KEY` y `.github/workflows/deploy.yml`.
 - [ ] Gemini: facturación/cuota (429 `RESOURCE_EXHAUSTED`). Dominio `app.renergeia.com`.
