@@ -35,7 +35,16 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
     public sealed class ActividadOpcion
     {
         public int Id { get; init; }
+        /// <summary>Proyecto de la actividad (en un proyecto general, la planta).</summary>
+        public int ProyectoId { get; init; }
+        /// <summary>Nombre de la planta cuando la carga se hace desde un proyecto general; si no, vacío.</summary>
+        public string? ProyectoNombre { get; init; }
         public string Codigo { get; init; } = "";
+        /// <summary>Llave única de la opción: el código WBS, o "planta:código" desde un proyecto general
+        /// (las plantas comparten códigos de la misma plantilla).</summary>
+        public string Clave => string.IsNullOrEmpty(ProyectoNombre) ? Codigo : $"{ProyectoId}:{Codigo}";
+        /// <summary>Cómo se nombra en mensajes: "2.8.1" o "VL 1 · 2.8.1".</summary>
+        public string Referencia => string.IsNullOrEmpty(ProyectoNombre) ? Codigo : $"{ProyectoNombre} · {Codigo}";
         public string Nombre { get; init; } = "";
         /// <summary>Nombres de los padres + el propio (para buscar y para leer la planta).</summary>
         public string Ruta { get; init; } = "";
@@ -44,7 +53,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         public string? Unidad { get; init; }
         public decimal Ejecutado { get; init; }
         public decimal AvanceReal { get; init; }
-        public string Etiqueta => $"{Codigo} — {Nombre}";
+        public string Etiqueta => $"{Referencia} — {Nombre}";
     }
 
     public sealed class FilaPrevia
@@ -89,7 +98,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
     public async Task<VistaPrevia> PrepararAsync(int proyectoId, ControlCantidadesParser.Resultado lectura, string archivo)
     {
         var actividades = await OpcionesAsync(proyectoId);
-        var porCodigo = actividades.ToDictionary(a => a.Codigo);
+        var porCodigo = actividades.ToDictionary(a => a.Clave);
         var memoria = await db.EquivalenciasCantidad.AsNoTracking()
             .Where(e => e.ProyectoId == proyectoId)
             .ToDictionaryAsync(e => e.ClaveFila);
@@ -128,8 +137,8 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
             filas.Add(new FilaPrevia
             {
                 Fila = f,
-                CodigoWBS = sugerida?.Codigo,
-                CodigoSugerido = sugerida?.Codigo,
+                CodigoWBS = sugerida?.Clave,
+                CodigoSugerido = sugerida?.Clave,
                 Decision = sugerida is null ? Decision.Pendiente : Decision.Asignada,
                 Motivo = motivo
             });
@@ -180,10 +189,10 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         // Desempate: la que coincide con TODO su nombre ("Hincado" gana a "Envío de material a obra Hincas").
         if (top.Count > 1 && top.Count(c => c.Completo) == 1) top = top.Where(c => c.Completo).ToList();
         if (top.Count > 1)
-            return (null, $"Varias posibles: {string.Join(", ", top.Take(3).Select(t => t.A.Codigo))}" +
+            return (null, $"Varias posibles: {string.Join(", ", top.Take(3).Select(t => t.A.Referencia))}" +
                           (top.Count > 3 ? "…" : "") + " — elige una");
         var elegido = top[0];
-        if (elegido.Puntos < 2 && !elegido.Completo) return (null, $"Coincidencia débil con {elegido.A.Codigo} — revisa");
+        if (elegido.Puntos < 2 && !elegido.Completo) return (null, $"Coincidencia débil con {elegido.A.Referencia} — revisa");
         return (elegido.A, elegido.Planta ? $"Coincide con el nombre y la planta {f.Planta}" : "Coincide con el nombre");
     }
 
@@ -213,7 +222,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
     /// <summary>Recalcula, con la regla elegida, qué total queda en cada actividad (puro: la UI lo llama al cambiar algo).</summary>
     public static List<ResultadoActividad> Calcular(VistaPrevia vista, string regla)
     {
-        var porCodigo = vista.Actividades.ToDictionary(a => a.Codigo);
+        var porCodigo = vista.Actividades.ToDictionary(a => a.Clave);
         var resultados = new List<ResultadoActividad>();
 
         foreach (var grupo in vista.Filas.Where(f => f.Decision == Decision.Asignada && f.CodigoWBS is not null
@@ -269,7 +278,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
             r.Mensaje = notas.Count > 0 ? string.Join(" · ", notas) : null;
         }
 
-        return resultados.OrderBy(r => OrdenWbs(r.Actividad.Codigo)).ToList();
+        return resultados.OrderBy(r => r.Actividad.ProyectoNombre).ThenBy(r => OrdenWbs(r.Actividad.Codigo)).ToList();
     }
 
     public static (decimal? Valor, string Fuente) Elegir(FilaCantidad f, string regla) => regla switch
@@ -322,7 +331,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
             if (!acts.TryGetValue(r.Actividad.Id, out var act)) continue;
             var cambio = new CambioCantidadActividad
             {
-                ProyectoId = proyectoId,
+                ProyectoId = act.ProyectoId,
                 CodigoWBS = act.CodigoWBS,
                 ActividadWBSId = act.Id,
                 CantidadAnterior = act.CantidadTotal > 0 ? act.CantidadTotal : null,
@@ -353,7 +362,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         {
             db.CambiosCantidadActividad.Add(new CambioCantidadActividad
             {
-                ProyectoId = proyectoId, CodigoWBS = r.Actividad.Codigo, ActividadWBSId = r.Actividad.Id,
+                ProyectoId = r.Actividad.ProyectoId, CodigoWBS = r.Actividad.Codigo, ActividadWBSId = r.Actividad.Id,
                 CantidadAnterior = r.Actividad.CantidadTotal, CantidadNueva = r.Actividad.CantidadTotal,
                 UnidadAnterior = r.Actividad.Unidad, UnidadNueva = r.Actividad.Unidad,
                 Fuente = Recortar(r.Fuente, 30), Origen = "Excel", Regla = regla, Archivo = Recortar(vista.Archivo, 260),
@@ -365,15 +374,17 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         }
 
         await db.SaveChangesAsync();
-        if (aplicadas > 0) await informes.RecalcularPadresWBSAsync(proyectoId);
+        foreach (var pid in acts.Values.Select(a => a.ProyectoId).Distinct())
+            await informes.RecalcularPadresWBSAsync(pid);
         return (aplicadas, recordadas);
     }
 
     /// <summary>Cambio manual de la cantidad total (o la unidad) de una actividad, con motivo si ya tenía total.</summary>
     public async Task<string?> GuardarManualAsync(int proyectoId, int actividadId, decimal? cantidad, string? unidad, string? motivo, string usuario)
     {
-        var act = await db.ActividadesWBS.FirstOrDefaultAsync(a => a.Id == actividadId && a.ProyectoId == proyectoId);
-        if (act is null) return "La actividad ya no existe.";
+        var act = await db.ActividadesWBS.FirstOrDefaultAsync(a => a.Id == actividadId);
+        if (act is null || !(await ProyectosDeAsync(proyectoId)).Contains(act.ProyectoId)) return "La actividad ya no existe.";
+        proyectoId = act.ProyectoId;
         if (cantidad is < 0) return "La cantidad no puede ser negativa.";
         unidad = string.IsNullOrWhiteSpace(unidad) ? null : unidad.Trim();
         var nueva = cantidad ?? 0;
@@ -463,18 +474,19 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
     public async Task<Resumen> ResumenAsync(int proyectoId)
     {
         var acts = await OpcionesAsync(proyectoId);
+        var proyectos = await ProyectosDeAsync(proyectoId);
         var cambios = await db.CambiosCantidadActividad.AsNoTracking()
-            .Where(c => c.ProyectoId == proyectoId)
+            .Where(c => proyectos.Contains(c.ProyectoId))
             .OrderByDescending(c => c.FechaCreacion)
             .ToListAsync();
-        var ultimo = cambios.GroupBy(c => c.CodigoWBS).ToDictionary(g => g.Key, g => g.First());
-        var ultimoExcel = cambios.Where(c => c.Origen == "Excel").GroupBy(c => c.CodigoWBS).ToDictionary(g => g.Key, g => g.First());
+        var ultimo = cambios.GroupBy(c => (c.ProyectoId, c.CodigoWBS)).ToDictionary(g => g.Key, g => g.First());
+        var ultimoExcel = cambios.Where(c => c.Origen == "Excel").GroupBy(c => (c.ProyectoId, c.CodigoWBS)).ToDictionary(g => g.Key, g => g.First());
         var carga = cambios.FirstOrDefault(c => c.Origen == "Excel");
 
         var filas = acts.Select(a =>
         {
-            ultimo.TryGetValue(a.Codigo, out var u);
-            ultimoExcel.TryGetValue(a.Codigo, out var x);
+            ultimo.TryGetValue((a.ProyectoId, a.Codigo), out var u);
+            ultimoExcel.TryGetValue((a.ProyectoId, a.Codigo), out var x);
             return new FilaResumen
             {
                 Actividad = a,
@@ -524,7 +536,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         // Reportes en cantidad de la misma actividad (por código: incluye versiones anteriores del cronograma).
         var registros = await db.RegistrosAvanceDiario.AsNoTracking()
             .Include(r => r.InformeDiario)
-            .Where(r => r.ProyectoId == proyectoId && r.ActividadWBS.CodigoWBS == act.Codigo && r.CantidadEjecutadaDia != 0)
+            .Where(r => r.ProyectoId == act.ProyectoId && r.ActividadWBS.CodigoWBS == act.Codigo && r.CantidadEjecutadaDia != 0)
             .OrderBy(r => r.Fecha).ThenBy(r => r.Id)
             .ToListAsync();
         decimal acum = 0;
@@ -546,7 +558,7 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         }).ToList();
 
         var historial = await db.CambiosCantidadActividad.AsNoTracking()
-            .Where(c => c.ProyectoId == proyectoId && c.CodigoWBS == act.Codigo
+            .Where(c => c.ProyectoId == act.ProyectoId && c.CodigoWBS == act.Codigo
                         && (c.CantidadAnterior != c.CantidadNueva || c.UnidadAnterior != c.UnidadNueva))
             .OrderByDescending(c => c.FechaCreacion)
             .ToListAsync();
@@ -554,8 +566,38 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
         return new Detalle { Actividad = act, Resumen = fila, Reportes = reportes, Historial = historial };
     }
 
-    /// <summary>Actividades hoja del cronograma vigente con su ruta (padres) y la planta leída de ella.</summary>
+    /// <summary>
+    /// Proyectos cuyas actividades se manejan desde este: el mismo, o sus plantas si es un proyecto
+    /// general (su cronograma propio es solo de referencia y no recibe cantidades).
+    /// </summary>
+    public async Task<List<int>> ProyectosDeAsync(int proyectoId)
+    {
+        var esGeneral = await db.Proyectos.AsNoTracking().Where(p => p.Id == proyectoId).Select(p => p.EsGeneral).FirstOrDefaultAsync();
+        if (!esGeneral) return [proyectoId];
+        return await db.Proyectos.AsNoTracking().Where(p => p.ProyectoGeneralId == proyectoId).Select(p => p.Id).ToListAsync();
+    }
+
+    /// <summary>
+    /// Actividades hoja del cronograma vigente con su ruta (padres) y la planta leída de ella.
+    /// Desde un proyecto general: las de todas sus plantas, con el nombre de la planta delante de la ruta
+    /// (así una fila "VL 1" del Excel encuentra las actividades del proyecto VL 1).
+    /// </summary>
     public async Task<List<ActividadOpcion>> OpcionesAsync(int proyectoId)
+    {
+        var general = await db.Proyectos.AsNoTracking().FirstOrDefaultAsync(p => p.Id == proyectoId);
+        if (general is { EsGeneral: true })
+        {
+            var plantas = await db.Proyectos.AsNoTracking().Where(p => p.ProyectoGeneralId == proyectoId)
+                .OrderBy(p => p.Nombre).ToListAsync();
+            var todasPlantas = new List<ActividadOpcion>();
+            foreach (var pl in plantas)
+                todasPlantas.AddRange(await OpcionesProyectoAsync(pl.Id, pl.Nombre));
+            return todasPlantas;
+        }
+        return await OpcionesProyectoAsync(proyectoId, null);
+    }
+
+    private async Task<List<ActividadOpcion>> OpcionesProyectoAsync(int proyectoId, string? nombrePlanta)
     {
         var vigente = await db.CronogramasVersion.AsNoTracking()
             .FirstOrDefaultAsync(v => v.ProyectoId == proyectoId && v.EsVigente);
@@ -575,12 +617,14 @@ public partial class CantidadesCronogramaService(RenergeIADbContext db, InformeD
                     nombres.Insert(0, padre.Nombre);
                     p = padre.ActividadPadreId;
                 }
+                if (nombrePlanta is not null) nombres.Insert(0, nombrePlanta);
                 var ruta = string.Join(" › ", nombres);
                 var num = NumeroPlanta(ruta);
                 return new ActividadOpcion
                 {
-                    Id = a.Id, Codigo = a.CodigoWBS, Nombre = a.Nombre, Ruta = ruta,
-                    Planta = num is null ? "General" : EtiquetaPlanta(ruta, num.Value),
+                    Id = a.Id, ProyectoId = a.ProyectoId, ProyectoNombre = nombrePlanta,
+                    Codigo = a.CodigoWBS, Nombre = a.Nombre, Ruta = ruta,
+                    Planta = nombrePlanta ?? (num is null ? "General" : EtiquetaPlanta(ruta, num.Value)),
                     CantidadTotal = a.CantidadTotal, Unidad = a.Unidad,
                     Ejecutado = a.CantidadEjecutadaAcumulada, AvanceReal = a.AvanceReal
                 };

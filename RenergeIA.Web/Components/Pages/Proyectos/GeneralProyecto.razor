@@ -1,0 +1,353 @@
+@page "/proyectos/{ProyectoId:int}/general"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@inject ProyectoGeneralService GeneralSvc
+@inject RenergeIA.Web.Services.Acceso.PermisosService Permisos
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>@(_r?.General.Nombre ?? "Proyecto") — general</PageTitle>
+
+@if (!_cargado)
+{
+    <p>Cargando...</p>
+}
+else if (_r is null)
+{
+    <div class="alert alert-warning">Este proyecto no es un proyecto general. Márcalo como general en <a href="/proyectos/@ProyectoId/editar">Editar proyecto</a> y asígnale sus plantas.</div>
+}
+else
+{
+    var ind = Sel;
+    <div class="d-flex align-items-start gap-2 mb-1 flex-wrap">
+        <a href="/proyectos/@ProyectoId" class="btn btn-sm btn-outline-secondary">&larr; Volver</a>
+        <div class="flex-grow-1">
+            <h1 class="h3 mb-0 fw-bold" style="color:#183963">@_r.General.Nombre — general</h1>
+            <small class="text-muted">
+                Se calcula solo a partir de @(string.Join(", ", _r.Plantas.Select(p => p.Proyecto.Nombre)))@(_r.Plantas.Count > 0 ? $" · cada planta pesa {_r.Plantas[0].Peso:0.##} %" : "")
+            </small>
+        </div>
+        @if (ind is not null)
+        {
+            <div class="text-end">
+                <span class="badge" style="@EstiloEstado(ind.Estado);font-size:.85rem;padding:.4rem .9rem">@ind.Estado</span>
+                <div class="text-muted mt-1" style="font-size:.72rem">Motivo: @ind.Motivo</div>
+            </div>
+        }
+    </div>
+
+    @if (_r.Plantas.Count == 0)
+    {
+        <div class="alert alert-secondary mt-3">
+            Aún no hay plantas asignadas. En <a href="/proyectos/@ProyectoId/editar">Editar proyecto</a> elige los proyectos que suma este general.
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-wrap gap-2 my-3" role="group" aria-label="Ver">
+            <button class="btn btn-sm rounded-pill @(_vista is null ? "" : "btn-outline-secondary")"
+                    style="@(_vista is null ? "background:#183963;color:#fff" : "")" @onclick="() => CambiarVista(null)">General</button>
+            @foreach (var p in _r.Plantas)
+            {
+                var id = p.Proyecto.Id;
+                <button class="btn btn-sm rounded-pill @(_vista == id ? "" : "btn-outline-secondary")"
+                        style="@(_vista == id ? "background:#183963;color:#fff" : "")" @onclick="() => CambiarVista(id)">@p.Proyecto.Nombre</button>
+            }
+        </div>
+
+        @if (ind is not null)
+        {
+            <div class="row g-3 mb-3">
+                <div class="col-6 col-xl">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted fw-semibold text-uppercase">Avance real</div>
+                        <div class="fs-3 fw-bold" style="color:#183963">@ind.AvanceReal.ToString("0.#")%</div>
+                        <div class="small text-muted">@(_vista is null ? "Promedio de las plantas" : "Del cronograma de la planta")</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted fw-semibold text-uppercase">Avance programado</div>
+                        <div class="fs-3 fw-bold" style="color:#183963">@ind.AvanceProgramado.ToString("0.#")%</div>
+                        <div class="small text-muted">A hoy, cronogramas vigentes</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted fw-semibold text-uppercase">Brecha</div>
+                        <div class="fs-3 fw-bold" style="color:@(ind.Brecha < 0 ? "#B45309" : "#2F6B1E")">@(ind.Brecha > 0 ? "+" : "")@ind.Brecha.ToString("0.#") p.p.</div>
+                        <div class="small text-muted">Real − programado</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted fw-semibold text-uppercase">Costo ejecutado</div>
+                        <div class="fs-4 fw-bold" style="color:#183963">@Cop(ind.Ejecutado)</div>
+                        <div class="small text-muted">de @Cop(ind.Presupuesto) presupuestado · comprometido @Cop(ind.Comprometido)</div>
+                    </div></div>
+                </div>
+                <div class="col-6 col-xl">
+                    <div class="card shadow-sm h-100"><div class="card-body py-2">
+                        <div class="small text-muted fw-semibold text-uppercase">Restricciones abiertas</div>
+                        <div class="fs-3 fw-bold" style="color:#183963">@ind.RestriccionesAbiertas</div>
+                        <div class="small text-muted">@ind.RestriccionesVencidas vencidas</div>
+                    </div></div>
+                </div>
+            </div>
+        }
+
+        <!-- Avance por planta -->
+        <div class="card shadow-sm mb-3">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-2">
+                    <h2 class="h6 mb-0" style="color:#183963">Avance por planta</h2>
+                    <span class="small text-muted">General = suma de las plantas ÷ @_r.Plantas.Count</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0" style="font-size:.86rem;min-width:820px">
+                        <thead style="background:#183963;color:#fff">
+                            <tr>
+                                <th class="ps-2">Planta</th>
+                                <th style="min-width:200px">Real vs programado</th>
+                                <th class="text-end">Brecha</th>
+                                <th>Estado</th>
+                                <th class="text-end">Ejecutado / presupuesto</th>
+                                <th class="text-end">Restricciones</th>
+                                <th>Último informe</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in _r.Plantas)
+                            {
+                                var i = p.Indicadores;
+                                <tr style="@(_vista == p.Proyecto.Id ? "background:#EEF2F7" : "")">
+                                    <td class="ps-2 fw-bold">@p.Proyecto.Nombre</td>
+                                    <td>
+                                        @if (i.TieneCronograma)
+                                        {
+                                            <div style="position:relative;height:10px;background:#E5E7EB;border-radius:999px">
+                                                <div style="position:absolute;left:0;top:0;bottom:0;width:@Pct(i.AvanceReal);background:#6ABF4B;border-radius:999px"></div>
+                                                <div style="position:absolute;top:-3px;bottom:-3px;left:@Pct(i.AvanceProgramado);width:2px;background:#183963"></div>
+                                            </div>
+                                            <span class="small text-muted">@i.AvanceReal.ToString("0.#")% real · @i.AvanceProgramado.ToString("0.#")% programado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge" style="background:#FEF3C7;color:#92400E">Sin cronograma: cuenta 0 %</span>
+                                        }
+                                    </td>
+                                    <td class="text-end fw-semibold" style="color:@(i.Brecha < 0 ? "#B45309" : "#2F6B1E")">@(i.TieneCronograma ? $"{i.Brecha:+0.#;-0.#;0} p.p." : "—")</td>
+                                    <td><span class="badge" style="@EstiloEstado(i.Estado)">@i.Estado</span></td>
+                                    <td class="text-end text-nowrap">@Cop(i.Ejecutado) / @Cop(i.Presupuesto)</td>
+                                    <td class="text-end">@i.RestriccionesAbiertas@(i.RestriccionesVencidas > 0 ? $" ({i.RestriccionesVencidas} venc.)" : "")</td>
+                                    <td class="text-nowrap">@(p.UltimoInforme is DateTime u ? $"{u:dd/MM} · {TextoEstadoInforme(p.EstadoUltimoInforme)}" : "—")</td>
+                                    <td class="text-nowrap"><a href="/proyectos/@p.Proyecto.Id/dashboard" class="fw-semibold">Abrir</a></td>
+                                </tr>
+                            }
+                            @if (_r.Indicadores is { } g)
+                            {
+                                <tr style="border-top:2px solid #183963;background:#EEF2F7">
+                                    <td class="ps-2 fw-bold" style="color:#183963">General</td>
+                                    <td class="small fw-semibold" style="color:#183963">@g.AvanceReal.ToString("0.#")% real · @g.AvanceProgramado.ToString("0.#")% programado</td>
+                                    <td class="text-end fw-bold" style="color:@(g.Brecha < 0 ? "#B45309" : "#2F6B1E")">@($"{g.Brecha:+0.#;-0.#;0}") p.p.</td>
+                                    <td><span class="badge" style="@EstiloEstado(g.Estado)">@g.Estado</span></td>
+                                    <td class="text-end fw-bold text-nowrap">@Cop(g.Ejecutado) / @Cop(g.Presupuesto)</td>
+                                    <td class="text-end fw-bold">@g.RestriccionesAbiertas</td>
+                                    <td colspan="2"></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+            <div class="col-lg-7">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6" style="color:#183963">Curva S — @NombreVista</h2>
+                    @if (CurvaSel.FechasIso.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">No hay datos de cronograma para dibujar la curva.</p>
+                    }
+                    else
+                    {
+                        <div style="position:relative;height:300px"><canvas id="curvaGeneral"></canvas></div>
+                        @if (_vista is null)
+                        {
+                            <p class="small text-muted mt-2 mb-0">Cada punto es el promedio de las Curvas S de las plantas con el mismo peso.</p>
+                        }
+                    }
+                </div></div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6" style="color:#183963">Hitos del cronograma general</h2>
+                    @if (_r.Hitos.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">
+                            El cronograma general (solo de referencia) aún no tiene hitos. Cárgalo en
+                            <a href="/proyectos/@ProyectoId/wbs">Cronograma de Actividades</a> de este proyecto.
+                        </p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled mb-2 small">
+                            @foreach (var h in _r.Hitos)
+                            {
+                                <li class="d-flex justify-content-between gap-2 border-bottom py-2">
+                                    <span>@h.Nombre
+                                        @if (h.PlantasDespues.Count > 0)
+                                        {
+                                            <span class="d-block" style="color:#B91C1C">Terminan después: @string.Join(", ", h.PlantasDespues)</span>
+                                        }
+                                    </span>
+                                    <span class="text-nowrap fw-semibold" style="color:@(h.PlantasDespues.Count > 0 ? "#B91C1C" : "#374151")">@h.Fecha.ToString("dd/MM/yyyy")</span>
+                                </li>
+                            }
+                        </ul>
+                        <p class="small text-muted mb-0">Fechas del cronograma general (referencia). En rojo, si alguna planta termina después del hito.</p>
+                    }
+                </div></div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6" style="color:#183963">Restricciones abiertas</h2>
+                    @{ var restr = Filtrar(_r.Restricciones).ToList(); }
+                    @if (restr.Count == 0) { <p class="small text-muted mb-0">Sin restricciones abiertas.</p> }
+                    @foreach (var f in restr.Take(15))
+                    {
+                        var r = f.Item;
+                        var vencida = r.FechaCompromiso is DateTime fc && fc.Date < Hoy;
+                        <div class="d-flex gap-2 align-items-start border-bottom py-2 small">
+                            <span class="badge flex-shrink-0" style="background:#EEF2F7;color:#183963">@f.Planta</span>
+                            <a href="/proyectos/@f.ProyectoId/restricciones" class="flex-grow-1 text-decoration-none" style="color:#111921"><strong>@r.Numero</strong> @r.Descripcion</a>
+                            <span class="flex-shrink-0 text-nowrap" style="color:@(vencida ? "#B91C1C" : "#374151")">@(r.FechaCompromiso is DateTime d ? (vencida ? $"Vencida {d:dd/MM}" : d.ToString("dd/MM")) : "Sin fecha")</span>
+                        </div>
+                    }
+                    @if (restr.Count > 15) { <p class="small text-muted mb-0 mt-2">y @(restr.Count - 15) más.</p> }
+                </div></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card shadow-sm h-100"><div class="card-body">
+                    <h2 class="h6" style="color:#183963">Informes diarios recientes</h2>
+                    @{ var infs = Filtrar(_r.Informes).Take(10).ToList(); }
+                    @if (infs.Count == 0) { <p class="small text-muted mb-0">Aún no hay informes diarios.</p> }
+                    @foreach (var f in infs)
+                    {
+                        <div class="d-flex gap-2 align-items-center border-bottom py-2 small">
+                            <span class="badge flex-shrink-0" style="background:#EEF2F7;color:#183963">@f.Planta</span>
+                            <a href="/proyectos/@f.ProyectoId/informes/@f.Item.Id" class="flex-grow-1 text-decoration-none" style="color:#111921">Informe diario @f.Item.Fecha.ToString("dd/MM/yyyy")</a>
+                            <span class="badge flex-shrink-0" style="@EstiloInforme(f.Item.Estado)">@TextoEstadoInforme(f.Item.Estado)</span>
+                        </div>
+                    }
+
+                    <h2 class="h6 mt-4" style="color:#183963">Documentos por atender</h2>
+                    @{ var docs = Filtrar(_r.DocumentosPendientes).ToList(); }
+                    @if (docs.Count == 0) { <p class="small text-muted mb-0">Ningún documento pendiente.</p> }
+                    @foreach (var f in docs.Take(10))
+                    {
+                        var d = f.Item;
+                        <div class="d-flex gap-2 align-items-center border-bottom py-2 small">
+                            <span class="badge flex-shrink-0" style="background:#EEF2F7;color:#183963">@f.Planta</span>
+                            <a href="/proyectos/@f.ProyectoId/documentos" class="flex-grow-1 text-decoration-none" style="color:#111921">@d.Codigo @d.Titulo</a>
+                            <span class="flex-shrink-0 text-nowrap text-muted">@SeguimientoDocumento.TextoRetraso(d)</span>
+                        </div>
+                    }
+                    @if (docs.Count > 10) { <p class="small text-muted mb-0 mt-2">y @(docs.Count - 10) más.</p> }
+                </div></div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int ProyectoId { get; set; }
+
+    private ProyectoGeneralService.ResumenGeneral? _r;
+    private bool _cargado, _dibujar;
+    private int? _vista;
+
+    private static DateTime Hoy => SeguimientoDocumento.HoyColombia();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _r = await GeneralSvc.ResumenAsync(ProyectoId);
+        if (_r is not null)
+        {
+            // Solo las plantas que la persona puede ver.
+            var acceso = await Permisos.ActualAsync();
+            _r.Plantas.RemoveAll(p => !acceso.VeProyecto(p.Proyecto.Id));
+        }
+        _cargado = true;
+        _dibujar = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_dibujar || _r is null) return;
+        var c = CurvaSel;
+        if (c.FechasIso.Count == 0) { _dibujar = false; return; }
+        try
+        {
+            await JS.InvokeVoidAsync("renderCurvaS", "curvaGeneral", c.Fechas, c.AvancePlanificado, c.AvanceReal, c.RealEstimado);
+            _dibujar = false;
+        }
+        catch (JSException) { _dibujar = false; }
+        catch (InvalidOperationException) { /* prerender: se reintenta en el siguiente render */ }
+    }
+
+    private void CambiarVista(int? id) { _vista = id; _dibujar = true; }
+
+    private IndicadoresProyecto? Sel => _vista is int id
+        ? _r?.Plantas.FirstOrDefault(p => p.Proyecto.Id == id)?.Indicadores
+        : _r?.Indicadores;
+
+    private CurvaSData CurvaSel => _vista is int id && _r!.CurvasPlantas.TryGetValue(id, out var c) ? c : _r!.Curva;
+
+    private string NombreVista => _vista is int id ? _r!.Plantas.First(p => p.Proyecto.Id == id).Proyecto.Nombre : "General";
+
+    private IEnumerable<ProyectoGeneralService.FilaConPlanta<T>> Filtrar<T>(List<ProyectoGeneralService.FilaConPlanta<T>> filas) =>
+        filas.Where(f => (_vista is null || f.ProyectoId == _vista) && _r!.Plantas.Any(p => p.Proyecto.Id == f.ProyectoId));
+
+    private static string Pct(decimal v) => Math.Clamp(v, 0, 100).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture) + "%";
+
+    private static string Cop(decimal v)
+    {
+        var es = System.Globalization.CultureInfo.GetCultureInfo("es-CO");
+        return Math.Abs(v) >= 1_000_000_000m ? $"$ {(v / 1_000_000_000m).ToString("0.##", es)} mil M"
+             : Math.Abs(v) >= 1_000_000m ? $"$ {(v / 1_000_000m).ToString("0.#", es)} M"
+             : $"$ {v.ToString("#,##0", es)}";
+    }
+
+    private static string EstiloEstado(string estado) => estado switch
+    {
+        "Crítico" => "background:#FEE2E2;color:#991B1B",
+        "En riesgo" => "background:#FEF3C7;color:#92400E",
+        "Saludable" => "background:#E7F5E1;color:#2F6B1E",
+        "Por iniciar" => "background:#EEF2F7;color:#183963",
+        _ => "background:#F3F4F6;color:#374151"
+    };
+
+    private static string TextoEstadoInforme(EstadoInforme? e) => e switch
+    {
+        EstadoInforme.Aprobado => "Aprobado",
+        EstadoInforme.EnRevision => "En revisión",
+        EstadoInforme.Rechazado => "Devuelto",
+        EstadoInforme.Borrador => "Borrador",
+        null => "—",
+        _ => e.ToString()!
+    };
+
+    private static string EstiloInforme(EstadoInforme e) => e switch
+    {
+        EstadoInforme.Aprobado => "background:#E7F5E1;color:#2F6B1E",
+        EstadoInforme.EnRevision => "background:#EEF2F7;color:#183963",
+        EstadoInforme.Rechazado => "background:#FEE2E2;color:#991B1B",
+        _ => "background:#F3F4F6;color:#374151"
+    };
+}

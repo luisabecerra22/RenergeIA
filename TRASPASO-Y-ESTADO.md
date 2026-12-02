@@ -39,7 +39,7 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 
 | Plataforma | Revisión en producción | Último cambio |
 |---|---|---|
-| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00219` | Cantidades del cronograma (2026-12-01) |
+| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00221` | Proyecto general (Villanueva = suma de sus plantas) y archivos en la base de datos (2026-12-01) |
 | Evaluaciones HSE — `evaluacion-hse` | `evaluacion-hse-00062` | Área **Calidad** y opción **"Otra…"** con texto libre en el editor (2026-11-29) |
 
 ### RenergeIA (.NET) — lo construido entre octubre y noviembre de 2026
@@ -49,6 +49,8 @@ El repo `github.com/luisabecerra22/RenergeIA` (rama `main`, **público**) contie
 - **Usuarios y permisos** (`/configuracion/usuarios`): niveles Ver/Editar/Aprobar por proyecto y módulo, perfiles, bitácora; una ruta nueva no mapeada exige Administrador (guía §40).
 - **Respaldos de la BD**: copias automáticas de Cloud SQL + exportación diaria a `gs://renergeia-app-respaldos-db` (guía §41 y `directives/respaldos_base_datos.md`).
 - **Cantidades del cronograma** (`/proyectos/{id}/wbs/cantidades`, 2026-12-01, en producción): carga del Excel de control de cantidades con vista previa, regla de qué cantidad manda (Construcción → Ingeniería → Propuesta), memoria de asignaciones por código WBS e historial; con el total, Helvis convierte los reportes en cantidad a % (guía §36).
+- **Proyecto general** (`/proyectos/{id}/general`, 2026-12-01): un proyecto suma a sus plantas (Villanueva → VL 1…VL 4, pesos iguales): avance, Curva S, costos, restricciones, informes y documentos; su cronograma es solo referencia. Falta crear VL 1–VL 4 y cargar sus cronogramas (guía §45).
+- **Archivos subidos en la base de datos** (2026-12-01): ya no se pierden en cada despliegue; los anteriores no se pudieron recuperar.
 - **C3 · Avance de facturación** en Costos: contratos, ítems ligados al cronograma, cierres mensuales con acta provisional, facturas e ingresos al Consolidado (guía §42).
 - **Documentación**: manual de usuario (20 capítulos), manual general e instructivo de Helvis en PDF y en la plantilla oficial Word (guía §43).
 - Módulos anteriores (Proyectos, Cronograma, Informe Diario, Documentos, Costos con Seguimiento de pagos, Histogramas, Clima, HSEQ, Dashboard/Curva S): detalle en la guía §1–§36 y en `docs/manual/`.

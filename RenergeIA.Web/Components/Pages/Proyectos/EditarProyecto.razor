@@ -4,6 +4,7 @@
 @inject RenergeIADbContext Db
 @inject NavigationManager Navigation
 @inject HistogramaService HistSvc
+@inject ProyectoGeneralService GeneralSvc
 
 <PageTitle>Editar Proyecto — RenergeIA</PageTitle>
 
@@ -92,6 +93,53 @@ else
                     </div>
                 </div>
 
+                <!-- Proyecto general (suma de plantas) -->
+                <div class="border-top mt-4 pt-3">
+                    <h2 class="h6" style="color:#183963">Tipo de proyecto</h2>
+                    @if (_perteneceA is not null)
+                    {
+                        <p class="small mb-0">
+                            Este proyecto es una planta de <a href="/proyectos/@_perteneceA.Id/general"><strong>@_perteneceA.Nombre</strong></a> (general):
+                            su avance, costos, restricciones, informes y documentos se suman allí. Para quitarlo, edita el proyecto general.
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="tipoProyecto" id="tipoNormal" checked="@(!_esGeneral)" @onchange="() => _esGeneral = false" />
+                            <label class="form-check-label" for="tipoNormal"><strong>Proyecto normal</strong> — tiene su propio cronograma, costos e informes.</label>
+                        </div>
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="radio" name="tipoProyecto" id="tipoGeneral" checked="@_esGeneral" @onchange="() => _esGeneral = true" />
+                            <label class="form-check-label" for="tipoGeneral">
+                                <strong>Proyecto general (suma otros proyectos)</strong> — su avance, Curva S, costos, restricciones, informes y documentos
+                                se calculan con las plantas que elijas, cada una con el mismo peso. Su cronograma queda solo como referencia (fechas e hitos).
+                            </label>
+                        </div>
+                        @if (_esGeneral)
+                        {
+                            <div class="mt-3 ms-4">
+                                <div class="small fw-semibold mb-1">Plantas que suma (cada una pesa @(_plantasSel.Count > 0 ? (100m / _plantasSel.Count).ToString("0.##") : "—") %)</div>
+                                @if (_candidatos.Count == 0)
+                                {
+                                    <p class="small text-muted mb-0">No hay otros proyectos disponibles. Crea primero los proyectos de cada planta.</p>
+                                }
+                                @foreach (var c in _candidatos)
+                                {
+                                    var id = c.Id;
+                                    var ocupada = c.ProyectoGeneralId is int g && g != Id;
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="pl-@id" checked="@_plantasSel.Contains(id)" disabled="@ocupada"
+                                               @onchange="e => CambiarPlanta(id, e.Value is true)" />
+                                        <label class="form-check-label small" for="pl-@id">@c.Codigo — @c.Nombre@(ocupada ? " (ya pertenece a otro general)" : "")</label>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                    @if (_errorGeneral is not null) { <div class="alert alert-danger py-1 px-2 small mt-2 mb-0">@_errorGeneral</div> }
+                </div>
+
                 <div class="mt-4 d-flex gap-2">
                     <button type="submit" class="btn btn-primary">Guardar cambios</button>
                     <a href="/proyectos/@Id" class="btn btn-outline-secondary">Cancelar</a>
@@ -105,6 +153,16 @@ else
     [Parameter] public int Id { get; set; }
 
     private FormModel? _form;
+    private bool _esGeneral, _eraGeneral;
+    private Proyecto? _perteneceA;
+    private List<Proyecto> _candidatos = [];
+    private HashSet<int> _plantasSel = [], _plantasIniciales = [];
+    private string? _errorGeneral;
+
+    private void CambiarPlanta(int id, bool marcada)
+    {
+        if (marcada) _plantasSel.Add(id); else _plantasSel.Remove(id);
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -127,6 +185,15 @@ else
             Estado = p.Estado,
             Descripcion = p.Descripcion
         };
+
+        _esGeneral = _eraGeneral = p.EsGeneral;
+        if (p.ProyectoGeneralId is int gid)
+            _perteneceA = await Db.Proyectos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == gid);
+        _candidatos = await Db.Proyectos.AsNoTracking()
+            .Where(x => x.Id != Id && !x.EsGeneral)
+            .OrderBy(x => x.Nombre).ToListAsync();
+        _plantasSel = _candidatos.Where(x => x.ProyectoGeneralId == Id).Select(x => x.Id).ToHashSet();
+        _plantasIniciales = [.. _plantasSel];
     }
 
     private async Task GuardarAsync()
@@ -154,6 +221,12 @@ else
 
         await Db.SaveChangesAsync();
 
+        if (_perteneceA is null && (_esGeneral != _eraGeneral || !_plantasSel.SetEquals(_plantasIniciales)))
+        {
+            _errorGeneral = await GeneralSvc.GuardarPlantasAsync(Id, _esGeneral, _plantasSel);
+            if (_errorGeneral is not null) return;
+        }
+
         if (plantillaAnterior != HistogramaService.NombrePlantilla(p.CapacidadKWp))
         {
             await HistSvc.CrearOActualizarAsync(Id, TipoHistograma.Personal,
@@ -162,7 +235,9 @@ else
                 HistogramaService.PlantillaEquiposPorCapacidad(p.CapacidadKWp));
         }
 
-        Navigation.NavigateTo($"/proyectos/{Id}");
+        // Si cambió el grupo, recarga completa para que el menú lateral muestre las plantas bajo el general.
+        var cambioGrupo = _esGeneral != _eraGeneral || !_plantasSel.SetEquals(_plantasIniciales);
+        Navigation.NavigateTo(_esGeneral && _perteneceA is null ? $"/proyectos/{Id}/general" : $"/proyectos/{Id}", forceLoad: cambioGrupo);
     }
 
     private sealed class FormModel

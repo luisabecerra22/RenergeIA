@@ -5868,6 +5868,9 @@ namespace RenergeIA.Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false);
 
+                    b.Property<bool>("EsGeneral")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("Estado")
                         .HasColumnType("integer");
 
@@ -5927,6 +5930,9 @@ namespace RenergeIA.Infrastructure.Migrations
                     b.Property<decimal>("PresupuestoContractual")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("ProyectoGeneralId")
+                        .HasColumnType("integer");
+
                     b.Property<decimal>("TasaCambioCOPUSD")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("decimal(18,2)")
@@ -5937,6 +5943,8 @@ namespace RenergeIA.Infrastructure.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ProyectoGeneralId");
 
                     b.ToTable("Proyectos", (string)null);
                 });
@@ -7669,6 +7677,16 @@ namespace RenergeIA.Infrastructure.Migrations
                     b.Navigation("Proyecto");
                 });
 
+            modelBuilder.Entity("RenergeIA.Core.Entities.Proyecto", b =>
+                {
+                    b.HasOne("RenergeIA.Core.Entities.Proyecto", "ProyectoGeneral")
+                        .WithMany("Plantas")
+                        .HasForeignKey("ProyectoGeneralId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("ProyectoGeneral");
+                });
+
             modelBuilder.Entity("RenergeIA.Core.Entities.ProyectoActa", b =>
                 {
                     b.HasOne("RenergeIA.Core.Entities.Proyecto", "Proyecto")
@@ -7967,6 +7985,8 @@ namespace RenergeIA.Infrastructure.Migrations
                     b.Navigation("Partidas");
 
                     b.Navigation("PersonasExternas");
+
+                    b.Navigation("Plantas");
 
                     b.Navigation("Proveedores");
 

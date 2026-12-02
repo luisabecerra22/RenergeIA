@@ -80,6 +80,7 @@ public static class ModulosAcceso
     private static readonly Dictionary<string, string> ModuloPorSegmento = new(StringComparer.OrdinalIgnoreCase)
     {
         ["dashboard"] = Dashboard,
+        ["general"] = Dashboard,   // panel del proyecto general (suma de sus plantas)
         ["informes"] = Informes,
         ["wbs"] = Cronograma,
         ["documentos"] = Documentos,

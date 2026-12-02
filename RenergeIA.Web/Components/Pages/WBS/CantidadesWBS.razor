@@ -28,6 +28,13 @@ else
         Cantidad total de cada actividad del cronograma vigente. Con ella, lo que se reporta en cantidades
         (por WhatsApp con Helvis o en el Informe diario) se convierte en porcentaje de avance.
     </p>
+    @if (_proyecto.EsGeneral)
+    {
+        <div class="alert py-2 small" style="background:#EEF2F7;border:1px solid #c9d3e3">
+            Proyecto general: aquí se ven las actividades de sus plantas (columna Planta). Al importar el control de cantidades
+            desde aquí, cada fila del Excel va a la actividad del proyecto de su planta; el cronograma del general es solo de referencia.
+        </div>
+    }
 
     @if (_resumen.Filas.Count == 0)
     {

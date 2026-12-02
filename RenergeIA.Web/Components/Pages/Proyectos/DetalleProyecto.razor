@@ -19,6 +19,27 @@ else
         <span class="badge @BadgeClass(_proyecto.Estado)">@EnumDisplay.Mostrar(_proyecto.Estado)</span>
     </div>
 
+    @if (_proyecto.EsGeneral)
+    {
+        <div class="alert d-flex align-items-center gap-3 flex-wrap" style="background:#EEF2F7;border:1px solid #c9d3e3">
+            <i class="bi-collection fs-4" style="color:#183963"></i>
+            <div class="flex-grow-1">
+                <strong style="color:#183963">Proyecto general.</strong>
+                Su avance, Curva S, costos, restricciones, informes y documentos se suman de sus plantas
+                (@(_plantas.Count == 0 ? "aún sin plantas asignadas" : string.Join(", ", _plantas.Select(p => p.Nombre)))).
+                Su cronograma es solo de referencia.
+            </div>
+            <a href="/proyectos/@Id/general" class="btn btn-sm" style="background:#183963;color:#fff">Abrir panel general</a>
+        </div>
+    }
+    else if (_general is not null)
+    {
+        <div class="alert d-flex align-items-center gap-3 flex-wrap py-2" style="background:#F3F4F6;border:1px solid #e5e7eb">
+            <span class="flex-grow-1 small">Esta planta se suma en <strong>@_general.Nombre</strong> (general).</span>
+            <a href="/proyectos/@_general.Id/general" class="btn btn-sm btn-outline-secondary">Ver el general</a>
+        </div>
+    }
+
     <div class="row g-4 mb-4">
         <div class="col-md-6">
             <div class="card shadow-sm h-100">
@@ -180,6 +201,8 @@ else
     [Parameter] public int Id { get; set; }
 
     private Proyecto? _proyecto;
+    private Proyecto? _general;
+    private List<Proyecto> _plantas = [];
     private bool _confirmarEliminar;
     private bool _gestiona; // editar y eliminar el proyecto: solo administradores
     private List<(string Nombre, string Color, bool Disponible, string? Url)> _modulos = [];
@@ -187,6 +210,10 @@ else
     protected override async Task OnInitializedAsync()
     {
         _proyecto = await Db.Proyectos.FindAsync(Id);
+        if (_proyecto?.ProyectoGeneralId is int gid)
+            _general = await Db.Proyectos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == gid);
+        if (_proyecto?.EsGeneral == true)
+            _plantas = await Db.Proyectos.AsNoTracking().Where(x => x.ProyectoGeneralId == Id).OrderBy(x => x.Nombre).ToListAsync();
         if (_proyecto is not null)
         {
             _modulos =

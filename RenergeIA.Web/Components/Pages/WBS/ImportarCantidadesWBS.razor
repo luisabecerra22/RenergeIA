@@ -184,7 +184,7 @@ else
                         {
                             var a = r.Actividad;
                             <tr>
-                                <td class="ps-3"><strong>@a.Codigo</strong> @a.Nombre</td>
+                                <td class="ps-3"><strong>@a.Referencia</strong> @a.Nombre</td>
                                 <td class="text-end text-nowrap">@(a.CantidadTotal > 0 ? $"{Num(a.CantidadTotal)} {a.Unidad}" : "—")</td>
                                 <td class="text-end text-nowrap fw-semibold">@(r.TotalNuevo is decimal t ? $"{Num(t)} {r.UnidadNueva}" : "—")</td>
                                 <td>@r.Fuente</td>
@@ -230,6 +230,7 @@ else
     private List<ResultadoActividad> _resultados = [];
     private Dictionary<string, ResultadoActividad> _porCodigo = [];
     private Dictionary<string, ActividadOpcion> _actPorCodigo = [];
+    private Dictionary<string, ActividadOpcion> _actPorCodigoUnico = [];
     private Dictionary<string, ActividadOpcion> _actPorEtiqueta = new(StringComparer.OrdinalIgnoreCase);
     private string _filtro = "todas", _buscar = "";
 
@@ -253,7 +254,8 @@ else
             if (lectura.Filas.Count == 0) { _error = string.Join(" ", lectura.Advertencias); return; }
             _vista = await Cantidades.PrepararAsync(ProyectoId, lectura, e.File.Name);
             _regla = _vista.ReglaSugerida;
-            _actPorCodigo = _vista.Actividades.ToDictionary(a => a.Codigo);
+            _actPorCodigo = _vista.Actividades.ToDictionary(a => a.Clave);
+            _actPorCodigoUnico = _vista.Actividades.GroupBy(a => a.Codigo).Where(g => g.Count() == 1).ToDictionary(g => g.Key, g => g.First());
             _actPorEtiqueta = _vista.Actividades.ToDictionary(a => a.Etiqueta, StringComparer.OrdinalIgnoreCase);
             Recalcular();
         }
@@ -265,7 +267,7 @@ else
     {
         if (_vista is null) return;
         _resultados = CantidadesCronogramaService.Calcular(_vista, _regla);
-        _porCodigo = _resultados.ToDictionary(r => r.Actividad.Codigo);
+        _porCodigo = _resultados.ToDictionary(r => r.Actividad.Clave);
     }
 
     private void CambiarRegla(string r) { _regla = r; Recalcular(); }
@@ -281,7 +283,7 @@ else
         {
             var porNombre = _vista!.Actividades.Where(a => a.Nombre.Contains(texto, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
             var act = _actPorEtiqueta.GetValueOrDefault(texto)
-                      ?? _actPorCodigo.GetValueOrDefault(texto.Split(' ')[0])
+                      ?? _actPorCodigoUnico.GetValueOrDefault(texto.Split(' ')[0])
                       ?? (porNombre.Count == 1 ? porNombre[0] : null);
             if (act is null)
             {
@@ -290,8 +292,8 @@ else
             }
             else
             {
-                f.CodigoWBS = act.Codigo; f.Decision = Decision.Asignada;
-                f.Motivo = act.Codigo == f.CodigoSugerido ? f.Motivo : "Elegida a mano";
+                f.CodigoWBS = act.Clave; f.Decision = Decision.Asignada;
+                f.Motivo = act.Clave == f.CodigoSugerido ? f.Motivo : "Elegida a mano";
             }
         }
         Recalcular();

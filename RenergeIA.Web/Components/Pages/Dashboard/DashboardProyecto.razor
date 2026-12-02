@@ -740,6 +740,8 @@ else
     {
         _proyecto = await Db.Proyectos.FindAsync(ProyectoId);
         if (_proyecto is null) { Navigation.NavigateTo("/proyectos"); return; }
+        // Un proyecto general no tiene dashboard propio: su avance sale de las plantas.
+        if (_proyecto.EsGeneral) { Navigation.NavigateTo($"/proyectos/{ProyectoId}/general", replace: true); return; }
         _dash = await InformeSvc.ObtenerDashboardCompletoAsync(ProyectoId);
         _ind = await PortafolioSvc.ObtenerProyectoAsync(ProyectoId);
     }

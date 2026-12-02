@@ -31,9 +31,15 @@ public class PortafolioService(RenergeIADbContext db, InformeDiarioService infor
             .OrderBy(p => p.Nombre)
             .ToListAsync();
 
+        // Un proyecto general (Villanueva) se muestra con la suma de sus plantas; las plantas no se
+        // listan aparte para no contar dos veces el mismo avance y los mismos costos.
+        var generales = proyectos.Where(p => p.EsGeneral).Select(p => p.Id).ToHashSet();
         var filas = new List<IndicadoresProyecto>();
         foreach (var p in proyectos)
-            filas.Add(await CalcularAsync(p));
+        {
+            if (p.ProyectoGeneralId is int g && generales.Contains(g)) continue;
+            filas.Add(p.EsGeneral ? await CalcularGeneralAsync(p) : await CalcularAsync(p));
+        }
 
         var hoy = SeguimientoDocumento.HoyColombia();
         return new PortafolioVM
@@ -47,7 +53,23 @@ public class PortafolioService(RenergeIADbContext db, InformeDiarioService infor
     public async Task<IndicadoresProyecto?> ObtenerProyectoAsync(int proyectoId)
     {
         var p = await db.Proyectos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == proyectoId);
-        return p is null ? null : await CalcularAsync(p);
+        return p is null ? null : p.EsGeneral ? await CalcularGeneralAsync(p) : await CalcularAsync(p);
+    }
+
+    private async Task<IndicadoresProyecto> CalcularGeneralAsync(Proyecto general)
+    {
+        var hoy = SeguimientoDocumento.HoyColombia();
+        var plantas = await db.Proyectos.AsNoTracking().Where(x => x.ProyectoGeneralId == general.Id)
+            .OrderBy(x => x.Nombre).ToListAsync();
+        var indicadores = new List<IndicadoresProyecto>();
+        foreach (var pl in plantas) indicadores.Add(await CalcularAsync(pl));
+        var ids = plantas.Select(x => x.Id).ToList();
+        var abiertas = (await db.Restricciones.AsNoTracking()
+                .Where(x => ids.Contains(x.ProyectoId) && (x.Estado == EstadoRestriccion.Abierta || x.Estado == EstadoRestriccion.EnGestion))
+                .ToListAsync())
+            .OrderBy(x => x.FechaCompromiso is { } f && f.Date < hoy ? 0 : 1)
+            .ThenBy(x => x.FechaCompromiso ?? DateTime.MaxValue).ToList();
+        return ProyectoGeneralService.Sumar(general, indicadores, abiertas, hoy);
     }
 
     private async Task<IndicadoresProyecto> CalcularAsync(Proyecto p)
@@ -159,7 +181,7 @@ public class PortafolioService(RenergeIADbContext db, InformeDiarioService infor
 
     // Calidad del dato y estado de desempeño se muestran por separado: un proyecto sin datos recientes
     // no se presenta como "saludable" ni como "crítico".
-    private static void Clasificar(IndicadoresProyecto ind, DateTime hoy)
+    internal static void Clasificar(IndicadoresProyecto ind, DateTime hoy)
     {
         if (!ind.TieneCronograma)
             ind.CalidadDato = "Sin información";
@@ -257,7 +279,9 @@ public class IndicadoresProyecto
     public string Motivo { get; set; } = "";
 
     public bool EnEjecucion => Estado is "Saludable" or "En riesgo" or "Crítico";
-    public string UrlDashboard => $"/proyectos/{ProyectoId}/dashboard";
+    /// <summary>Proyecto general: sus cifras son la suma de sus plantas (ProyectoGeneralService).</summary>
+    public bool EsGeneral { get; set; }
+    public string UrlDashboard => EsGeneral ? $"/proyectos/{ProyectoId}/general" : $"/proyectos/{ProyectoId}/dashboard";
 }
 
 public class CostoCategoria

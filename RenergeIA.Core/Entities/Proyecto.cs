@@ -48,6 +48,15 @@ public class Proyecto : EntidadBase
     public decimal? BomCostoPlenoCostoCOP { get; set; }
     public decimal? BomTotalIvaCostoCOP { get; set; }
 
+    // Proyecto general (p. ej. Villanueva) que suma a otros proyectos (sus plantas VL 1…VL 4):
+    // su avance, Curva S, costos, restricciones, informes y documentos salen de ellos, con pesos
+    // iguales. Su propio cronograma es solo de referencia (fechas macro e hitos contractuales).
+    public bool EsGeneral { get; set; }
+    // Proyecto general al que pertenece esta planta (null = proyecto independiente).
+    public int? ProyectoGeneralId { get; set; }
+    public Proyecto? ProyectoGeneral { get; set; }
+    public ICollection<Proyecto> Plantas { get; set; } = [];
+
     public bool Eliminado { get; set; }
     public DateTime? FechaEliminacion { get; set; }
 

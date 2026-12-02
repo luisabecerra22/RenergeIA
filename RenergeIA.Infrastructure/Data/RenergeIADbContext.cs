@@ -141,6 +141,9 @@ public class RenergeIADbContext : IdentityDbContext<ApplicationUser>, IDataProte
             e.Property(p => p.Longitud).HasColumnType("decimal(10,7)");
             e.Property(p => p.Eliminado).HasDefaultValue(false);
             e.HasQueryFilter(p => !p.Eliminado);
+            // Plantas de un proyecto general (Villanueva → VL 1…VL 4). Borrar el general no borra las plantas.
+            e.HasOne(p => p.ProyectoGeneral).WithMany(p => p.Plantas)
+                .HasForeignKey(p => p.ProyectoGeneralId).OnDelete(DeleteBehavior.SetNull);
         });
 
         // CronogramaVersion

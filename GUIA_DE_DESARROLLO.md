@@ -2661,7 +2661,7 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 
 | Plataforma | Revisión | Último cambio desplegado |
 |---|---|---|
-| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00219` | Cantidades del cronograma (2026-12-01) |
+| RenergeIA (.NET) — `renergeia-web` | `renergeia-web-00221` | Proyecto general (Villanueva = suma de sus plantas) y archivos en la base de datos (2026-12-01) |
 | Evaluaciones HSE — `evaluacion-hse` | `evaluacion-hse-00062` | Área Calidad y opción "Otra…" en el editor (2026-11-29) |
 
 ### Dónde vamos — lo construido desde octubre de 2026
@@ -2678,6 +2678,8 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 | 2026-11-03 | **Número real de Helvis** +57 312 8751116 conectado | En producción | §33 "Número real conectado" |
 | 2026-11-14 | **C3 · Avance de facturación** en Costos: contratos, ítems ligados al cronograma, cortes mensuales, AIU/IVA/anticipo, acta imprimible; los ingresos del Consolidado salen del C3 | En producción (acta con formato provisional) | Aprendizaje 2026-11-14 |
 | 2026-12-01 | **Cantidades del cronograma** (`/proyectos/{id}/wbs/cantidades`): importación del Excel de control de cantidades con vista previa, regla de qué cantidad manda, memoria de asignaciones e historial; edición manual y detalle con los reportes en cantidad | En producción (`renergeia-web-00219`); falta la primera carga real con Juan / Yesid | §36 |
+| 2026-12-01 | **Archivos subidos en la base de datos** (evidencias de checklists, auditorías e inspección con IA; Documentos; Control de ingreso): antes se perdían en cada despliegue | En producción (`renergeia-web-00220`) | Aprendizaje 2026-12-01 |
+| 2026-12-01 | **Proyecto general** (`/proyectos/{id}/general`): un proyecto suma a sus plantas (Villanueva → VL 1…VL 4) con pesos iguales: avance, Curva S, costos, restricciones, informes y documentos; cantidades repartidas por planta | En producción (`renergeia-web-00221`); falta crear VL 1–VL 4 y cargar sus cronogramas | §45 |
 | 2026-11-05 → 11-29 | **Evaluaciones HSE**: áreas base (HSE, Recursos Humanos, Calidad) y opción "Otra…" en el editor | En producción (`evaluacion-hse-00062`) | Aprendizaje 2026-11-05 |
 
 ### Qué tenemos pendiente
@@ -2751,6 +2753,21 @@ Reglas: nunca escribir "BOM", "Tesorería" ni "Forecast Control" en manuales (us
 **Helvis — desarrollo pendiente (después de la Etapa 4)**
 
 - [ ] Revisiones del informe (001-0, 001-1…), PDF del informe adjunto por WhatsApp, reparto de maquinaria y recursos compartidos, planes de acción y escalamiento de pagos.
+
+---
+
+## 45. Proyecto general — suma de plantas (Villanueva, 2026-12-01)
+
+Decidido por la usuaria (maqueta claude.ai/artifact/SzFBEAVWmasF7weNLCDT2T): Villanueva se lleva como **4 proyectos, uno por planta (VL 1–VL 4)**, cada uno con su cronograma, y el proyecto Villanueva queda como **general** que se alimenta solo.
+
+- **Modelo** (migración `AddProyectoGeneral`): `Proyecto.EsGeneral` y `Proyecto.ProyectoGeneralId` (FK al mismo `Proyectos`, `SetNull` al borrar el general). Se configura en **Editar proyecto → Tipo de proyecto**: "Proyecto general (suma otros proyectos)" + casillas de las plantas. Reglas (`ProyectoGeneralService.GuardarPlantasAsync`): una planta no puede ser general, un general no puede ser planta, una planta pertenece a un solo general, nadie se suma a sí mismo.
+- **Panel general** (`/proyectos/{id}/general`, `GeneralProyecto.razor`; segmento `general` → módulo Dashboard en `ModulosAcceso`): botones General / cada planta; tarjetas (avance real y programado, brecha, costo ejecutado vs presupuesto, restricciones); tabla por planta con fila General; Curva S combinada; hitos del cronograma general; restricciones, informes recientes y documentos por atender de las plantas, con la planta marcada. El Dashboard de un general redirige al panel.
+- **Cálculo** (`ProyectoGeneralService`): avance = suma del avance de cada planta ÷ número de plantas (**pesos iguales**, decidido por la usuaria; una planta sin cronograma cuenta 0 % y se avisa); costos, comprometido y sobrecosto sumados en COP (cada planta con su TRM, igual que `PortafolioService`); fecha proyectada = la más tardía de las plantas; contractual = la del general. Curva S = en cada fecha de la unión de fechas de las plantas, promedio con pesos iguales (antes de que empiece una planta cuenta 0 %; después de su último punto, su último valor; el real llega hasta hoy).
+- **Cronograma del general = solo referencia** (fechas macro e hitos contractuales; confirmado por la usuaria): no entra en el avance. Sus actividades sin duración se muestran como **hitos**, en rojo si alguna planta termina después.
+- **Centro de control**: el general aparece con la suma de sus plantas y las plantas NO se listan aparte (para no contar dos veces avance ni costos); clic abre el panel general (`IndicadoresProyecto.EsGeneral` → `UrlDashboard`).
+- **Menú lateral**: el general se marca "(general)" con su "Panel general", y sus plantas aparecen debajo con sangría.
+- **Cantidades desde el general**: la pestaña Cantidades del general lista las actividades de TODAS sus plantas (columna Planta) y la importación del control de cantidades reparte cada fila al proyecto de su planta: las opciones llevan la llave `{proyectoId}:{código}` (`ActividadOpcion.Clave`, porque las plantas comparten códigos de la misma plantilla) y el nombre de la planta delante de la ruta, así "VL 1" en el Excel encuentra las actividades del proyecto VL 1. El historial (`CambiosCantidadActividad`) queda en el proyecto de la planta; la memoria de asignaciones, en el general.
+- **Pendiente para usarlo con datos reales**: crear los 4 proyectos (VL 1–VL 4), cargar sus cronogramas (.mpp) y el cronograma general de referencia, y en Editar proyecto de Villanueva marcarlo como general con sus 4 plantas. Las obras comunes (vías, cerramiento, línea, subestación) van **repartidas en las plantas** (decisión de la usuaria).
 
 ---
 

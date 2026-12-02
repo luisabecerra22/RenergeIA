@@ -123,6 +123,17 @@ Al pulsar **Guardar proyecto**, si ya existe un proyecto con el mismo código o 
 
 > ⚠ Por confirmar: si al cambiar la capacidad el proyecto cambia de categoría de tamaño, las plantillas de histogramas de personal y equipos se vuelven a generar y se reemplazan sus ítems anteriores. Validar con el equipo si eso afecta ajustes hechos a mano en Histogramas.
 
+### Armar un proyecto general (varias plantas, como Villanueva)
+Un **proyecto general** suma automáticamente a otros proyectos, sus plantas: avance, Curva S, costos, restricciones, informes y documentos. Cada planta pesa lo mismo.
+1. Crea primero un proyecto por planta (por ejemplo, Villanueva VL 1, VL 2, VL 3 y VL 4), cada uno con su cronograma.
+2. Abre el proyecto general (Villanueva) y pulsa **Editar**.
+3. En **Tipo de proyecto** elige **Proyecto general (suma otros proyectos)** y marca sus plantas. Verás cuánto pesa cada una.
+4. Pulsa **Guardar cambios**. Se abre el **Panel general** y en el menú las plantas quedan debajo del general.
+5. En el panel, los botones **General** y el de cada planta cambian las tarjetas, la Curva S y las listas.
+
+> El cronograma del proyecto general es **solo de referencia**: sus fechas e hitos se muestran en el panel, pero el avance sale de las plantas. En el Centro de control aparece el general con la suma, y las plantas no se repiten.
+> Desde **Cronograma → Cantidades** del general se importa el control de cantidades de todas las plantas a la vez: cada fila VL 1, VL 2… va al proyecto de su planta.
+
 ### Enviar un proyecto a la papelera
 **Desde la lista:**
 1. En la tarjeta del proyecto pulsa el ícono de papelera (**Enviar a papelera**).

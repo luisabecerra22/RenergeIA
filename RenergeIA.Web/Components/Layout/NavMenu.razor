@@ -51,16 +51,16 @@
                 }
                 else
                 {
-                    @foreach (var p in _proyectos)
+                    @foreach (var (p, nivel) in ProyectosEnOrden)
                     {
-                        <div class="nav-project-block">
+                        <div class="nav-project-block" style="@(nivel > 0 ? "margin-left:14px;border-left:1px solid rgba(255,255,255,.18)" : "")">
 
                             <div class="nav-project-header @(ProyectoActualId == p.Id ? "nav-project-active" : "")">
                                 <a href="proyectos/@p.Id"
                                    class="nav-project-link"
                                    @onclick:stopPropagation="true">
-                                    <i class="bi-folder2-open nav-project-icon"></i>
-                                    <span class="nav-project-name">@p.Nombre</span>
+                                    <i class="@(p.EsGeneral ? "bi-collection" : "bi-folder2-open") nav-project-icon"></i>
+                                    <span class="nav-project-name">@p.Nombre@(p.EsGeneral ? " (general)" : "")</span>
                                 </a>
                                 <button class="nav-project-toggle"
                                         @onclick="() => ToggleProyecto(p.Id)"
@@ -85,10 +85,11 @@
                                         }
                                         else
                                         {
-                                            <a href="proyectos/@p.Id/@mod.Ruta"
-                                               class="nav-module-item @(ModuloActivo(p.Id, mod.Ruta) ? "nav-module-active" : "")">
+                                            var ruta = p.EsGeneral && mod.Ruta == "dashboard" ? "general" : mod.Ruta;
+                                            <a href="proyectos/@p.Id/@ruta"
+                                               class="nav-module-item @(ModuloActivo(p.Id, ruta) ? "nav-module-active" : "")">
                                                 <i class="@mod.Icono nav-module-icon"></i>
-                                                <span>@mod.Nombre</span>
+                                                <span>@(p.EsGeneral && mod.Ruta == "dashboard" ? "Panel general" : mod.Nombre)</span>
                                             </a>
                                         }
                                     }
@@ -242,7 +243,23 @@
 </div>
 
 @code {
-    private record ProyectoNavItem(int Id, string Nombre);
+    private record ProyectoNavItem(int Id, string Nombre, bool EsGeneral, int? GeneralId);
+
+    // Plantas debajo de su proyecto general (Villanueva → VL 1…VL 4); el resto en orden alfabético.
+    private IEnumerable<(ProyectoNavItem P, int Nivel)> ProyectosEnOrden
+    {
+        get
+        {
+            var visibles = _proyectos.Select(x => x.Id).ToHashSet();
+            foreach (var p in _proyectos.Where(x => x.GeneralId is not int g || !visibles.Contains(g)))
+            {
+                yield return (p, 0);
+                if (p.EsGeneral)
+                    foreach (var pl in _proyectos.Where(x => x.GeneralId == p.Id))
+                        yield return (pl, 1);
+            }
+        }
+    }
     private record Modulo(string Nombre, string Ruta, string Icono, bool Proximamente = false);
 
     private static readonly Modulo[] _modulos =
@@ -347,7 +364,7 @@
             _proyectos = await db.Proyectos
                 .AsNoTracking()
                 .OrderBy(p => p.Nombre)
-                .Select(p => new ProyectoNavItem(p.Id, p.Nombre))
+                .Select(p => new ProyectoNavItem(p.Id, p.Nombre, p.EsGeneral, p.ProyectoGeneralId))
                 .ToListAsync();
             _proyectos = _proyectos.Where(p => _acceso.VeProyecto(p.Id)).ToList();
         }
